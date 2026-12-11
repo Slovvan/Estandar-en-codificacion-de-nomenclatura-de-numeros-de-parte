@@ -1,0 +1,66 @@
+// use prisma-8
+
+model User {
+  id        Int                @id @default(autoincrement())
+  name      String
+  email     String             @unique
+  role      String
+  active    Boolean            @default(False)
+  createdAt DateTime           @default(now()) @onCreate(now())
+}
+
+model Device {
+  id                   BigInt                @id @default(autoincrement())
+  type_id              Device_type           @relation(fields: [type_id], references: [id])
+  part_num             String?
+  filed_values         JsonValue               
+  description          String
+  original_description String
+  updated_by           User                  @relation(fields: [updated_by], references: [id])
+  updated_at           temporal.UpdatedAt
+}
+
+model Device_type {
+  id                  BigInt                @id @default(autoincrement())
+  name                String
+  prefix              String?
+  separator           String               
+  schema_version      BigInt                
+  active              Boolean               @default(False)
+}
+
+model field_definition {
+  id                   BigInt             @id @default(autoincrement())
+  type_id              Device_type        @relation(fields: [type_id], references: [id])
+  label                String
+  data_type String     String             @relation(fields: [authorId], references: [id])
+  unit                 String
+  options              JsonValue           
+  uppercase            Boolean
+  required             Boolean
+  in_description       Boolean
+  general_editable     Boolean
+  position             int
+  active               Boolean
+}
+
+
+model Device_file {
+  id                  BigInt                @id @default(autoincrement())
+  device_id           Device                @relation(fields: [device_id], references: [id])
+  file_name           String
+  storage_path        String               
+  size_bytes          BigInt                
+  uploaded_by         User                  @relation(fields: [updated_by], references: [id])
+}
+
+model log {
+  id                  BigInt                @id @default(autoincrement())
+  user_id             User                  @relation(fields: [user_id], references: [id])
+  entity              String
+  entity_id           Device                @relation(fields: [device_id], references: [id])
+  action              String                
+  old_data            JsonValue
+  new_data            JsonValue
+  createdAt           DateTime              @default(now()) @onCreate(now())
+}

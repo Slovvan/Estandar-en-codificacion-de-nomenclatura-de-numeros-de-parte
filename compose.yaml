@@ -1,0 +1,73 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: ./frontend/dockerfile
+    restart: "no"
+    ports:
+      - "3000:3000"
+    environment:
+      APP_ENV: dev
+      TZ: America/Ciudad de Mexico
+    volumes:
+      - ./:/usr/src/app:Z
+      - node_modules:/usr/src/app/node_modules:Z
+  backend:
+    build:
+      context: .
+      dockerfile: ./backend/dockerfile
+    restart: "no"
+    ports:
+      - "8080:5080"
+    environment:
+      APP_ENV: dev
+      TZ: America/Ciudad de Mexico
+      DATABASE_URL: "postgresql://app:app@database:5432/jardin_cocagne?serverVersion=16&charset=utf8"
+      JWT_PASSPHRASE: ${JWT_PASSPHRASE}
+    volumes:
+      - ./:/var/www/html:Z
+      - vendor:/var/www/html/vendor:Z
+      - node_modules:/var/www/html/node_modules:Z
+      - var_data:/var/www/html/var:Z
+      - public_build:/var/www/html/public/build:Z
+      - type: bind
+        source: ./config/jwt
+        target: /var/www/html/config/jwt
+    depends_on:
+      - database
+###> doctrine/doctrine-bundle ###
+  database:
+    image: postgres:${POSTGRES_VERSION:-16}-alpine
+    restart: "no"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-jardin_cocagne}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+    volumes:
+      - database_data:/var/lib/postgresql/data:Z
+###< doctrine/doctrine-bundle ###
+
+  k6:
+    image: grafana/k6:latest
+    networks:
+      - default
+    volumes:
+      - ./:/app
+    working_dir: /app
+    environment:
+      - BASE_URL=http://web:8080
+    profiles:
+      - testing
+
+volumes:
+###> doctrine/doctrine-bundle ###
+  database_data:
+###< doctrine/doctrine-bundle ###
+  vendor:
+  node_modules:
+  var_data:
+  public_build:
+
+networks:
+  default:
+    name: ecnnp_default
