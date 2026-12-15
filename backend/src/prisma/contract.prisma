@@ -5,62 +5,80 @@ model User {
   name      String
   email     String             @unique
   role      String
-  active    Boolean            @default(False)
+  active    Boolean            @default(false)
   createdAt DateTime           @default(now()) @onCreate(now())
+
+  devices       Device[]
+  uploadedFiles Device_file[]
+  auditLogs     log[]
 }
 
 model Device {
   id                   BigInt                @id @default(autoincrement())
-  type_id              Device_type           @relation(fields: [type_id], references: [id])
+  type_id              BigInt
+  type                 Device_type           @relation(fields: [type_id], references: [id], onDelete: Restrict)
   part_num             String?
-  filed_values         JsonValue               
+  field_values         Json(storage: jsonb)  @default(json`{}`)
   description          String
   original_description String
-  updated_by           User                  @relation(fields: [updated_by], references: [id])
-  updated_at           temporal.UpdatedAt
+  updated_by           Int
+  updatedBy            User                  @relation(fields: [updated_by], references: [id], onDelete: Restrict)
+  updated_at           DateTime              @default(now()) @onCreate(now()) @onUpdate(now())
+
+  files Device_file[]
 }
 
 model Device_type {
   id                  BigInt                @id @default(autoincrement())
   name                String
   prefix              String?
-  separator           String               
-  schema_version      BigInt                
-  active              Boolean               @default(False)
+  separator           String
+  schema_version      BigInt
+  active              Boolean               @default(false)
+
+  devices            Device[]
+  fieldDefinitions   field_definition[]
 }
 
 model field_definition {
   id                   BigInt             @id @default(autoincrement())
-  type_id              Device_type        @relation(fields: [type_id], references: [id])
+  type_id              BigInt
+  type                 Device_type        @relation(fields: [type_id], references: [id], onDelete: Cascade)
   label                String
-  data_type String     String             @relation(fields: [authorId], references: [id])
-  unit                 String
-  options              JsonValue           
+  data_type            String
+  unit                 String?
+  options              Json(storage: jsonb)?
   uppercase            Boolean
   required             Boolean
   in_description       Boolean
   general_editable     Boolean
-  position             int
+  position             Int
   active               Boolean
 }
 
-
 model Device_file {
-  id                  BigInt                @id @default(autoincrement())
-  device_id           Device                @relation(fields: [device_id], references: [id])
-  file_name           String
-  storage_path        String               
-  size_bytes          BigInt                
-  uploaded_by         User                  @relation(fields: [updated_by], references: [id])
+  id           BigInt  @id @default(autoincrement())
+  device_id    BigInt
+  device       Device  @relation(fields: [device_id], references: [id], onDelete: Cascade)
+  file_name    String
+  storage_path String
+  size_bytes   BigInt
+  uploaded_by  Int
+  uploadedBy   User    @relation(fields: [uploaded_by], references: [id], onDelete: Restrict)
 }
 
 model log {
-  id                  BigInt                @id @default(autoincrement())
-  user_id             User                  @relation(fields: [user_id], references: [id])
-  entity              String
-  entity_id           Device                @relation(fields: [device_id], references: [id])
-  action              String                
-  old_data            JsonValue
-  new_data            JsonValue
-  createdAt           DateTime              @default(now()) @onCreate(now())
+  id        BigInt    @id @default(autoincrement())
+  user_id   Int
+  user      User      @relation(fields: [user_id], references: [id], onDelete: Restrict)
+  entity    String
+  entity_id BigInt
+  action    String
+  old_data  Json(storage: jsonb)?
+  new_data  Json(storage: jsonb)?
+  createdAt DateTime  @default(now()) @onCreate(now())
+
+  @@index([entity, entity_id])
+  @@index([user_id])
+  @@index([createdAt])
 }
