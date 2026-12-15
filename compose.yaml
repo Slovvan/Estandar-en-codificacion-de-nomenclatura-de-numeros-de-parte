@@ -9,30 +9,19 @@ services:
     environment:
       APP_ENV: dev
       TZ: America/Ciudad de Mexico
-    volumes:
-      - ./:/usr/src/app:Z
-      - node_modules:/usr/src/app/node_modules:Z
   backend:
     build:
       context: .
       dockerfile: ./backend/dockerfile
     restart: "no"
     ports:
-      - "8080:5080"
+      - "8080:3000"
     environment:
       APP_ENV: dev
       TZ: America/Ciudad de Mexico
+      PORT: "3000"
       DATABASE_URL: "postgresql://app:app@database:5432/jardin_cocagne?serverVersion=16&charset=utf8"
       JWT_PASSPHRASE: ${JWT_PASSPHRASE}
-    volumes:
-      - ./:/var/www/html:Z
-      - vendor:/var/www/html/vendor:Z
-      - node_modules:/var/www/html/node_modules:Z
-      - var_data:/var/www/html/var:Z
-      - public_build:/var/www/html/public/build:Z
-      - type: bind
-        source: ./config/jwt
-        target: /var/www/html/config/jwt
     depends_on:
       - database
 ###> doctrine/doctrine-bundle ###
