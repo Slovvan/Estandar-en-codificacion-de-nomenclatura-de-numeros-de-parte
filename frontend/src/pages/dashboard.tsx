@@ -34,7 +34,7 @@ export default function Dashboard() {
             </div>
             
             <div className="tables" style={styleSheet.tables}>
-                <Table rows={rows} columns={columns} />
+                <Table rows={items.rows} columns={items.columns} />
             </div>
 
             

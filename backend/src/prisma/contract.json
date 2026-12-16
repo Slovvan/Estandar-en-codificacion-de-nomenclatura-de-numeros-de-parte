@@ -421,6 +421,13 @@
                   "kind": "scalar"
                 }
               },
+              "password_hash": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "role": {
                 "nullable": false,
                 "type": {
@@ -492,6 +499,9 @@
                 },
                 "name": {
                   "column": "name"
+                },
+                "password_hash": {
+                  "column": "password_hash"
                 },
                 "role": {
                   "column": "role"
@@ -1090,6 +1100,11 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "password_hash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "role": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -1333,7 +1348,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "52dd60eb58be23506863c0efc8ba47b9e1ef3b884fd4235a72938e4a7bc85f52"
+    "storageHash": "8aef8f3939c642757462c9ff7567a27ad7b9c5c8383138f5c8655c8e0ea0d2c4"
   },
   "execution": {
     "executionHash": "6824b16f87a5c68dd183f227bb9d9e0ed88a43546a7a9c842274469296341356",

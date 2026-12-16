@@ -4,6 +4,7 @@ model User {
   id        Int                @id @default(autoincrement())
   name      String
   email     String             @unique
+  password_hash String?
   role      String
   active    Boolean            @default(false)
   createdAt DateTime           @default(now()) @onCreate(now())
