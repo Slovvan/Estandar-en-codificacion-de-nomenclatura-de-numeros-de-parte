@@ -1,12 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Patch,
-  Post,
-} from '@nestjs/common';
+import {Body, Controller, Delete, Get, Param, Patch, Post} from '@nestjs/common';
 import {
   CreateUserSchema,
   UpdateUserActiveSchema,
@@ -17,7 +9,9 @@ import {
   type UpdateUserInput,
 } from './users.schema.js';
 import { UsersService } from './users.service.js';
+import { Roles } from '../auth/auth.decorators.js';
 
+@Roles('admin')
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
@@ -50,6 +44,6 @@ export class UsersController {
 
   @Delete(':id')
   remove(@Param('id', { schema: UserIdParamSchema }) id: number) {
-    return this.usersService.remove(id);
+    return this.usersService.delete(id);
   }
 }

@@ -1,65 +1,99 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { db } from '../prisma/db.js';
 import type { CreateTypeInput, UpdateTypeInput } from './type.schema.js';
 
 @Injectable()
 export class TypeService {
-    async create(type: CreateTypeInput){
-        const typeObj = await db.orm.public.Device_type.create({
-            name: type.name,
-            prefix: type.prefix,
-            separator: type.separator,
-            schema_version: type.schemaVersion,
-            active: type.active,
-        })
-        return typeObj
+  async create(type: CreateTypeInput) {
+    const created = await db.orm.public.Device_type.create({
+      name: type.name,
+      prefix: type.prefix,
+      separator: type.separator,
+      schema_version: type.schemaVersion,
+      active: type.active,
+    });
+
+    return this.toResponse(created);
+  }
+
+  async findAll() {
+    const types = await db.orm.public.Device_type.all();
+    return types.map((type) => this.toResponse(type));
+  }
+
+  async findOne(typeId: bigint) {
+    const type = await db.orm.public.Device_type.where({ id: typeId }).first();
+    if (!type) {
+      throw new NotFoundException('Type was not found');
     }
 
-    async findAll(){
-        return db.orm.public.Device_type.all()
+    return this.toResponse(type);
+  }
+
+  async update(typeId: bigint, updates: UpdateTypeInput) {
+    const existing = await db.orm.public.Device_type
+      .where({ id: typeId })
+      .first();
+    if (!existing) {
+      throw new NotFoundException('Type was not found');
     }
 
-    async findOne(typeId: bigint){
-        const typeExists = db.orm.public.Device_type.where({id: typeId}).first()
-        if (!typeExists){
-            throw new NotFoundException('type was not found')
-        }
-        return typeExists
+    const updateData = {
+      ...(updates.name !== undefined && { name: updates.name }),
+      ...(updates.prefix !== undefined && { prefix: updates.prefix }),
+      ...(updates.separator !== undefined && { separator: updates.separator }),
+      ...(updates.schemaVersion !== undefined && {
+        schema_version: updates.schemaVersion,
+      }),
+      ...(updates.active !== undefined && { active: updates.active }),
+    };
+
+    await db.orm.public.Device_type.where({ id: typeId }).update(updateData);
+
+    const updated = await db.orm.public.Device_type
+      .where({ id: typeId })
+      .first();
+    if (!updated) {
+      throw new NotFoundException('Type was not found');
     }
 
-    async update(typeId: bigint, updates: UpdateTypeInput){
-        const typeExists = db.orm.public.Device_type.where({id: typeId}).first()
-        if (!typeExists){
-            throw new NotFoundException('type was not found')
-        }
-        const updatedType = {
-            ...(updates.name !== undefined && {name: updates.name}),
+    return this.toResponse(updated);
+  }
 
-            ...(updates.prefix) ! == undefined && {prefix: updates.prefix},
-            ...(updates.separator) ! == undefined && {separator: updates.separator},
-            ...(updates.schemaVersion) ! == undefined && {schemaversion: updates.schemaVersion},
-            ...(updates.active) ! == undefined && {active: updates.active}
-        }
-
-        return db.orm.public.Device_type.where({id: typeId}).update(updatedType)
+  async delete(typeId: bigint) {
+    const existing = await db.orm.public.Device_type
+      .where({ id: typeId })
+      .first();
+    if (!existing) {
+      throw new NotFoundException('Type was not found');
     }
 
-    async delete(typeId: bigint){
-        const typeExists = db.orm.public.Device_type.where({id: typeId}).first()
-        if (!typeExists){
-            throw new NotFoundException('type was not found')
-        }
-        const [hasDevices] = await Promise.all([
-            db.orm.public.Device.where({ type_id: typeId }).first(),
-        ]);
-
-        if(hasDevices){
-            throw new ConflictException('Type has related devices') 
-        }
-
-        await db.orm.public.field_definition.where({ type_id: typeId }).deleteAll()
-        await db.orm.public.Device_type.where({id: typeId}).delete()
-
-        return true
+    const hasDevices = await db.orm.public.Device
+      .where({ type_id: typeId })
+      .first();
+    if (hasDevices) {
+      throw new ConflictException('Type has related devices');
     }
+
+    await db.orm.public.field_definition
+      .where({ type_id: typeId })
+      .deleteAll();
+    await db.orm.public.Device_type.where({ id: typeId }).delete();
+
+    return { id: typeId.toString(), deleted: true };
+  }
+
+  private toResponse<T extends { id: bigint; schema_version: bigint }>(
+    type: T,
+  ) {
+    return {
+      ...type,
+      id: type.id.toString(),
+      schema_version: type.schema_version.toString(),
+    };
+  }
 }

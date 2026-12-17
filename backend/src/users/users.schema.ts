@@ -1,34 +1,42 @@
 import { z } from 'zod';
 import { NonEmptyUpdateMessage } from '../common/schema-primitives.js';
 
-const userFields = {
-  name: z.string().trim().min(1).max(1000),
-  email: z.string().trim().email().max(320),
-  role: z.string().trim().min(1).max(50),
-  active: z.boolean(),
-};
+const nameSchema = z.string().trim().min(1).max(1000);
+const emailSchema = z.string().trim().email().max(320).toLowerCase();
+const passwordSchema = z.string().min(8).max(128);
 
-export const CreateUserSchema = z
+export const RegisterUserSchema = z
   .object({
-    ...userFields,
-    password: z.string().min(8).max(128),
-    role: userFields.role.default('user'),
-    active: userFields.active.default(false),
+    name: nameSchema,
+    email: emailSchema,
+    password: passwordSchema,
   })
   .strict();
 
-  export const LoginUserSchema = z
+export const LoginUserSchema = z
   .object({
-    ...userFields,
-    password: z.string().min(8).max(128),
-    active: userFields.active.default(true),
+    email: emailSchema,
+    password: z.string().min(1).max(128),
+  })
+  .strict();
+
+export const CreateUserSchema = z
+  .object({
+    name: nameSchema,
+    email: emailSchema,
+    password: passwordSchema,
+    role: z.string().trim().min(1).max(50).default('user'),
+    active: z.boolean().default(false),
   })
   .strict();
 
 export const UpdateUserSchema = z
   .object({
-    ...userFields,
-    password: z.string().min(8).max(128),
+    name: nameSchema,
+    email: emailSchema,
+    password: passwordSchema,
+    role: z.string().trim().min(1).max(50),
+    active: z.boolean(),
   })
   .partial()
   .strict()
@@ -46,7 +54,8 @@ export const UserIdParamSchema = z
   .transform(Number)
   .pipe(z.number().int().min(1).max(2_147_483_647));
 
+export type RegisterUserInput = z.infer<typeof RegisterUserSchema>;
+export type LoginUserInput = z.infer<typeof LoginUserSchema>;
 export type CreateUserInput = z.infer<typeof CreateUserSchema>;
-export type LoginUserSInput = z.infer<typeof LoginUserSchema>;
 export type UpdateUserInput = z.infer<typeof UpdateUserSchema>;
 export type UpdateUserActiveInput = z.infer<typeof UpdateUserActiveSchema>;

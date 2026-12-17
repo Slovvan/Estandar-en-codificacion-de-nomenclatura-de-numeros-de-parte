@@ -130,3 +130,55 @@ Nest is an MIT-licensed open source project. It can grow thanks to the sponsors 
 ## License
 
 Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+
+## Authentication setup
+
+The API uses short-lived bearer JWTs. Copy the root `.env.example` to `.env`
+for Docker Compose, then set `JWT_SECRET` to a randomly generated value of at
+least 32 bytes. For local backend or Prisma CLI execution, copy
+`backend/.env.example` to `backend/.env` and set `DATABASE_URL` to your
+PostgreSQL connection string and the same `JWT_SECRET`. Never commit either
+`.env` file.
+
+Before using authentication against an existing database, preview the contract
+update from the `backend` directory:
+
+```powershell
+npx prisma db update --dry-run
+```
+
+Review the operations and back up the database before applying them with
+`npx prisma db update`. In particular, authentication requires the
+`User.password_hash` column; the database used during local verification did
+not yet contain it.
+
+Generate a secret with:
+
+```powershell
+node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
+```
+
+Create the first administrator after the database schema is initialized:
+
+```powershell
+$env:ADMIN_NAME = "Initial Admin"
+$env:ADMIN_EMAIL = "admin@example.com"
+$env:ADMIN_PASSWORD = "use-a-unique-password"
+npm run admin:bootstrap
+```
+
+For Docker Compose, run the bootstrap command after PostgreSQL is ready:
+
+```powershell
+docker compose run --rm `
+  -e ADMIN_NAME="Initial Admin" `
+  -e ADMIN_EMAIL="admin@example.com" `
+  -e ADMIN_PASSWORD="use-a-unique-password" `
+  backend npm run admin:bootstrap
+```
+
+Public registration is available at `POST /auth/register`; new accounts are
+inactive with the `user` role until an administrator activates them with
+`PATCH /users/:id/active`. Sign in at `POST /auth/login`, then send the returned
+access token as `Authorization: Bearer <token>`. Import/export endpoints require
+authentication but do not yet have role-specific policy.

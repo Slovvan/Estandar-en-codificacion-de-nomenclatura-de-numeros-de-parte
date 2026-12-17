@@ -24,6 +24,7 @@ export const CreateDeviceSchema = z
 export const DeviceRecordSchema = z
   .object({
     ...deviceFields,
+    typeId: z.bigint().positive(),
     fieldValues: deviceFields.fieldValues.default({}),
     updatedBy: PositiveIntSchema,
   })

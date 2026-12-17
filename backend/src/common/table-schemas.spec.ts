@@ -7,6 +7,7 @@ import {
 import { CreateLogSchema, LogRecordSchema } from '../log/log.schema.js';
 import { CreateTypeSchema, UpdateTypeSchema } from '../type/type.schema.js';
 import { CreateUserSchema } from '../users/users.schema.js';
+import { LoginSchema, RegisterSchema } from '../auth/auth.schemas.js';
 
 describe('table request schemas', () => {
   it('parses BigInt IDs from JSON strings and rejects empty updates', () => {
@@ -33,6 +34,7 @@ describe('table request schemas', () => {
     const user = CreateUserSchema.parse({
       name: 'Ada',
       email: 'ada@example.com',
+      password: 'secure-password',
     });
 
     expect(user).toMatchObject({ role: 'user', active: false });
@@ -40,8 +42,34 @@ describe('table request schemas', () => {
       CreateUserSchema.parse({
         name: 'Ada',
         email: 'invalid-email',
+        password: 'secure-password',
         rol: 'admin',
         createdAt: '2026-01-01',
+      }),
+    ).toThrow();
+  });
+
+  it('keeps public registration and login inputs to their required fields', () => {
+    expect(
+      RegisterSchema.parse({
+        name: 'Ada',
+        email: 'ADA@example.com',
+        password: 'secure-password',
+      }),
+    ).toMatchObject({ email: 'ada@example.com' });
+    expect(
+      LoginSchema.parse({
+        email: 'ada@example.com',
+        password: 'secure-password',
+      }),
+    ).toEqual({ email: 'ada@example.com', password: 'secure-password' });
+    expect(() =>
+      RegisterSchema.parse({
+        name: 'Ada',
+        email: 'ada@example.com',
+        password: 'secure-password',
+        role: 'admin',
+        active: true,
       }),
     ).toThrow();
   });
@@ -77,10 +105,10 @@ describe('table request schemas', () => {
 
     expect(() =>
       DeviceFileRecordSchema.parse({
-        deviceId: '5',
+        deviceId: 5n,
         fileName: 'spec.pdf',
         storagePath: 'uploads/spec.pdf',
-        sizeBytes: '20',
+        sizeBytes: 20n,
         uploadedBy: 7,
       }),
     ).not.toThrow();
@@ -96,7 +124,7 @@ describe('table request schemas', () => {
     expect(() =>
       LogRecordSchema.parse({
         entity: 'Device',
-        entityId: '5',
+        entityId: 5n,
         action: 'UPDATE',
         userId: 7,
       }),

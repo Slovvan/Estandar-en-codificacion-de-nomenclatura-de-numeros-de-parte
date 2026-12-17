@@ -6,7 +6,7 @@ type tableProps = {
 };
 
 type Row = {
-    id: number;
+    id: number | string;
     partNumber: string;
     dispositive: string;
     description: string;

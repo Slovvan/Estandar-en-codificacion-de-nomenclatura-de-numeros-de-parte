@@ -56,6 +56,16 @@ export class DevicesService {
     return this.toResponse(updated);
   }
 
+  async delete(id: bigint) {
+    const existing = await db.orm.public.Device.where({ id }).first();
+    if (!existing) {
+      throw new NotFoundException(`Device ${id.toString()} was not found`);
+    }
+
+    await db.orm.public.Device.where({ id }).delete();
+    return { id: id.toString(), deleted: true };
+  }
+
   private toResponse<T extends { id: bigint; type_id: bigint }>(device: T) {
     return {
       ...device,

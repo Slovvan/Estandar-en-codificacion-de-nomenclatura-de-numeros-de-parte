@@ -19,15 +19,17 @@ export class LogService {
             old_data: record.oldData,
             new_data: record.newData,
         })
-        return created;
+        return this.toResponse(created);
     }
 
     async findAll(){
-        return db.orm.public.log.all()
+        const entries = await db.orm.public.log.all()
+        return entries.map((entry) => this.toResponse(entry))
     }
 
     async findOne(logId: bigint){
-        return db.orm.public.log.where({id: logId}).first()
+        const entry = await db.orm.public.log.where({id: logId}).first()
+        return entry ? this.toResponse(entry) : null
     }
 
     async findAllByUser(userId : number){
@@ -35,7 +37,16 @@ export class LogService {
         if(!userExists){
             throw new NotFoundException('User does not exist')
         }
-        return db.orm.public.log.where({user_id: userId}).all()
+        const entries = await db.orm.public.log.where({user_id: userId}).all()
+        return entries.map((entry) => this.toResponse(entry))
+    }
+
+    private toResponse<T extends { id: bigint; entity_id: bigint }>(entry: T) {
+        return {
+            ...entry,
+            id: entry.id.toString(),
+            entity_id: entry.entity_id.toString(),
+        }
     }
 
 }

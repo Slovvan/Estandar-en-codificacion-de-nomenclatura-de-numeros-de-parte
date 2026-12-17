@@ -12,19 +12,24 @@ export const AuditableEntities = [
   'Device_file',
 ] as const;
 
-const logEventFields = {
+const logEventDataFields = {
   entity: z.enum(AuditableEntities),
-  entityId: PositiveBigIntStringSchema,
   action: z.string().trim().min(1).max(50),
   oldData: JsonValueSchema.nullable().optional(),
   newData: JsonValueSchema.nullable().optional(),
 };
 
-export const CreateLogSchema = z.object(logEventFields).strict();
+export const CreateLogSchema = z
+  .object({
+    ...logEventDataFields,
+    entityId: PositiveBigIntStringSchema,
+  })
+  .strict();
 
 export const LogRecordSchema = z
   .object({
-    ...logEventFields,
+    ...logEventDataFields,
+    entityId: z.bigint().positive(),
     userId: PositiveIntSchema,
   })
   .strict();

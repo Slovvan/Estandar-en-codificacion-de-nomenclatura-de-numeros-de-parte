@@ -1,7 +1,16 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { db } from '../prisma/db.js';
-import type { CreateUserInput, UpdateUserInput, LoginUserSInput } from './users.schema.js';
-import { hashPassword } from './password-hasher.js';
+import type {
+  CreateUserInput,
+  RegisterUserInput,
+  UpdateUserInput,
+} from './users.schema.js';
+import { hashPassword, verifyPassword } from './password-hasher.js';
 
 @Injectable()
 export class UsersService {
@@ -18,14 +27,35 @@ export class UsersService {
     return db.orm.public.User.select(...this.publicUserFields).all();
   }
 
-  async findOne(user: LoginUserSInput){
-    const userExists = db.orm.public.User.where({ email: user.email, password_hash: user.password }).first()
+  async register(input: RegisterUserInput) {
+    const password_hash = await hashPassword(input.password);
 
-    if (!userExists){
-      throw new NotFoundException(`Credentials are invalid`);
+    return db.orm.public.User.select(...this.publicUserFields).create({
+      name: input.name,
+      email: input.email,
+      password_hash,
+      role: 'user',
+      active: false,
+    });
+  }
+
+  async authenticate(email: string, password: string) {
+    const user = await db.orm.public.User.where({ email }).first();
+    if (
+      !user ||
+      !user.active ||
+      !user.password_hash ||
+      !(await verifyPassword(password, user.password_hash))
+    ) {
+      throw new UnauthorizedException('Invalid email or password');
     }
 
-    return "signed in"
+    return {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    };
   }
 
   async create(user: CreateUserInput) {
@@ -45,6 +75,12 @@ export class UsersService {
     if (!existing) {
       throw new NotFoundException(`User ${userId} was not found`);
     }
+
+    await this.ensureAnActiveAdminRemains(
+      existing,
+      updates.role ?? existing.role,
+      updates.active ?? existing.active,
+    );
 
     const updateData = {
       ...(updates.name !== undefined && { name: updates.name }),
@@ -67,16 +103,20 @@ export class UsersService {
       throw new NotFoundException(`User ${userId} was not found`);
     }
 
+    await this.ensureAnActiveAdminRemains(user, user.role, active);
+
     return db.orm.public.User.select(...this.publicUserFields)
       .where({ id: userId })
       .update({ active });
   }
 
-  async remove(userId: number) {
+  async delete(userId: number) {
     const user = await db.orm.public.User.where({ id: userId }).first();
     if (!user) {
       throw new NotFoundException(`User ${userId} was not found`);
     }
+
+    await this.ensureAnActiveAdminRemains(user, 'deleted', false);
 
     const [hasDevices, hasFiles, hasAuditLogs] = await Promise.all([
       db.orm.public.Device.where({ updated_by: userId }).first(),
@@ -92,5 +132,28 @@ export class UsersService {
 
     await db.orm.public.User.where({ id: userId }).delete();
     return { id: userId, deleted: true };
+  }
+
+  private async ensureAnActiveAdminRemains(
+    current: { id: number; role: string; active: boolean },
+    nextRole: string,
+    nextActive: boolean,
+  ) {
+    if (
+      current.role !== 'admin' ||
+      !current.active ||
+      (nextRole === 'admin' && nextActive)
+    ) {
+      return;
+    }
+
+    const activeAdmins = await db.orm.public.User
+      .where({ role: 'admin', active: true })
+      .all();
+    if (activeAdmins.length <= 1) {
+      throw new ConflictException(
+        'Cannot deactivate, demote, or delete the last active administrator',
+      );
+    }
   }
 }

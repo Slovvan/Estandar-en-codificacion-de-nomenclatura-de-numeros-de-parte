@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import {db} from '../prisma/db.js'
 import { CreateFieldDefinitionInput, UpdateFieldDefinitionInput } from './field.schema.js';
 
@@ -18,12 +18,57 @@ export class FieldService {
             position: field.position,
             active: field.active
         })
-        return created;
+        return this.toResponse(created);
     }
 
-    /* async update(id: bigint, updates: UpdateFieldDefinitionInput, userId: number){
-        const updated = await db.orm.public.field_definition.update({
-            ...(updates.typeId) !==
-        })
-    } */
+    async findAll(typeId: bigint){
+        const fields = await db.orm.public.field_definition.where({type_id: typeId}).all()
+        return fields.map((field) => this.toResponse(field))
+    }
+
+    async update(fieldId: bigint, updates: UpdateFieldDefinitionInput){
+        const fieldExists = await db.orm.public.field_definition.where({id: fieldId}).first()
+        if(!fieldExists){
+            throw new NotFoundException('Field was not found')
+        }
+
+        const updatedData = {
+            ...(updates.label !== undefined && {label: updates.label}),
+            ...(updates.dataType !== undefined && {data_type: updates.dataType}),
+            ...(updates.unit !== undefined && {unit: updates.unit}),
+            ...(updates.options !== undefined && {options: updates.options}),
+            ...(updates.uppercase !== undefined && {uppercase: updates.uppercase}),
+            ...(updates.required !== undefined && {required: updates.required}),
+            ...(updates.inDescription !== undefined && {in_description: updates.inDescription}),
+            ...(updates.generalEditable !== undefined && {general_editable: updates.generalEditable}),
+            ...(updates.position !== undefined && {position: updates.position}),
+            ...(updates.active !== undefined && {active: updates.active}),
+        }
+
+        await db.orm.public.field_definition.where({id: fieldId}).update(updatedData)
+        const updated = await db.orm.public.field_definition.where({id: fieldId}).first()
+        if (!updated) {
+            throw new NotFoundException('Field was not found')
+        }
+
+        return this.toResponse(updated)
+    }
+
+    async delete(fieldId: bigint){
+        const fieldExists = await db.orm.public.field_definition.where({id: fieldId}).first()
+        if(!fieldExists){
+            throw new NotFoundException('Field was not found')
+        }
+        await db.orm.public.field_definition.where({id: fieldId}).delete()
+        return 'Field was deleted successfully'
+
+    }
+
+    private toResponse<T extends { id: bigint; type_id: bigint }>(field: T) {
+        return {
+            ...field,
+            id: field.id.toString(),
+            type_id: field.type_id.toString(),
+        }
+    }
 }

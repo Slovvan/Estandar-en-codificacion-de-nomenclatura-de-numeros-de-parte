@@ -21,7 +21,8 @@ services:
       TZ: America/Ciudad de Mexico
       PORT: "3000"
       DATABASE_URL: "postgresql://app:app@database:5432/jardin_cocagne?serverVersion=16&charset=utf8"
-      JWT_PASSPHRASE: ${JWT_PASSPHRASE}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in the root .env file}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:3000}
     depends_on:
       - database
 ###> doctrine/doctrine-bundle ###
