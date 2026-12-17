@@ -2,16 +2,24 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { CreateDeviceSchema } from './devices.schema.js';
 import { DevicesService } from './devices.service.js';
 
-const { createDevice } = vi.hoisted(() => ({
+const { createDevice, createLog, transaction, whereDevice } = vi.hoisted(() => ({
   createDevice: vi.fn(),
+  createLog: vi.fn(),
+  transaction: vi.fn(),
+  whereDevice: vi.fn(),
 }));
 
 vi.mock('../prisma/db.js', () => ({
   db: {
+    transaction,
     orm: {
       public: {
         Device: {
           create: createDevice,
+          where: whereDevice,
+        },
+        log: {
+          create: createLog,
         },
       },
     },
@@ -23,6 +31,21 @@ describe('DevicesService', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    transaction.mockImplementation((callback) =>
+      callback({
+        orm: {
+          public: {
+            Device: {
+              create: createDevice,
+              where: whereDevice,
+            },
+            log: {
+              create: createLog,
+            },
+          },
+        },
+      }),
+    );
     const module: TestingModule = await Test.createTestingModule({
       providers: [DevicesService],
     }).compile();
@@ -58,5 +81,82 @@ describe('DevicesService', () => {
     expect(result.id).toBe('21');
     expect(result.type_id).toBe('3');
     expect(() => JSON.stringify(result)).not.toThrow();
+    expect(createLog).toHaveBeenCalledWith(
+      expect.objectContaining({
+        user_id: 1,
+        entity: 'Device',
+        entity_id: 21n,
+        action: 'CREATE',
+        new_data: expect.objectContaining({
+          id: '21',
+          type_id: '3',
+        }),
+      }),
+    );
+  });
+
+  it('records old and new snapshots when updating a device', async () => {
+    const existing = {
+      id: 21n,
+      type_id: 3n,
+      part_num: 'OLD-1',
+      field_values: { voltage: 12 },
+      description: 'Old description',
+      original_description: 'Old original description',
+      updated_by: 1,
+      updated_at: new Date('2026-01-01T00:00:00.000Z'),
+    };
+    const updated = {
+      ...existing,
+      description: 'New description',
+      updated_by: 2,
+    };
+    const first = vi.fn().mockResolvedValueOnce(existing).mockResolvedValueOnce(updated);
+    const update = vi.fn();
+    whereDevice.mockReturnValue({ first, update });
+
+    await service.update(21n, { description: 'New description' }, 2);
+
+    expect(createLog).toHaveBeenCalledWith(
+      expect.objectContaining({
+        user_id: 2,
+        entity_id: 21n,
+        action: 'UPDATE',
+        old_data: expect.objectContaining({ description: 'Old description' }),
+        new_data: expect.objectContaining({ description: 'New description' }),
+      }),
+    );
+  });
+
+  it('records the deleted device snapshot and actor', async () => {
+    const existing = {
+      id: 21n,
+      type_id: 3n,
+      part_num: 'BOM-1',
+      field_values: { voltage: 12 },
+      description: 'Device description',
+      original_description: 'Original description',
+      updated_by: 1,
+      updated_at: new Date('2026-01-01T00:00:00.000Z'),
+    };
+    const deleteDevice = vi.fn();
+    whereDevice.mockReturnValue({
+      first: vi.fn().mockResolvedValue(existing),
+      delete: deleteDevice,
+    });
+
+    const result = await service.delete(21n, 9);
+
+    expect(result).toEqual({ id: '21', deleted: true });
+    expect(createLog).toHaveBeenCalledWith(
+      expect.objectContaining({
+        user_id: 9,
+        entity_id: 21n,
+        action: 'DELETE',
+        old_data: expect.objectContaining({
+          description: 'Device description',
+        }),
+      }),
+    );
   });
 });

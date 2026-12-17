@@ -49,7 +49,10 @@ export class DevicesController {
 
   @Delete(':id')
   @Roles('admin')
-  delete(@Param('id', { schema: PositiveBigIntStringSchema }) id: bigint) {
-    return this.devicesService.delete(id);
+  delete(
+    @Param('id', { schema: PositiveBigIntStringSchema }) id: bigint,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.devicesService.delete(id, user.id);
   }
 }

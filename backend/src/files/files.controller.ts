@@ -48,12 +48,14 @@ export class FilesController {
   update(
     @Param('id', { schema: PositiveBigIntStringSchema }) id: bigint,
     @Body({ schema: UpdateFileSchema }) body: UpdateFileInput,
+    @CurrentUser() user: AuthenticatedUser
   ) {
-    return this.filesService.updateFile(body, id);
+    return this.filesService.updateFile(body, id, user.id);
   }
 
   @Delete(':id')
-  delete(@Param('id', { schema: PositiveBigIntStringSchema }) id: bigint) {
-    return this.filesService.delete(id);
+  delete(@Param('id', { schema: PositiveBigIntStringSchema }) id: bigint,
+         @CurrentUser() user: AuthenticatedUser) {
+    return this.filesService.delete(id, user.id);
   }
 }

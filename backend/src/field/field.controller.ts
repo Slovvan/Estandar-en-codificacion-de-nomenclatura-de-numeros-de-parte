@@ -1,4 +1,5 @@
-import {Body, Controller, Delete, Get, Param, Patch, Post} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post} from '@nestjs/common';
+import {CurrentUser, type AuthenticatedUser,} from '../auth/auth.decorators.js';
 import { PositiveBigIntStringSchema } from '../common/schema-primitives.js';
 import { FieldService } from './field.service.js';
 import { CreateFieldDefinitionSchema, UpdateFieldDefinitionSchema, type CreateFieldDefinitionInput, type UpdateFieldDefinitionInput } from './field.schema.js';
@@ -13,18 +14,23 @@ export class FieldController {
     }
 
     @Post()
-    create(@Body({schema: CreateFieldDefinitionSchema}) body: CreateFieldDefinitionInput){
-        return this.fieldService.create(body)
+    create(@Body({schema: CreateFieldDefinitionSchema}) body: CreateFieldDefinitionInput,
+           @CurrentUser() user: AuthenticatedUser,){
+        return this.fieldService.create(body, user.id)
     }
     @Patch(':id')
     update(@Param('id', { schema: PositiveBigIntStringSchema}) id: bigint,
-           @Body({schema: UpdateFieldDefinitionSchema}) body: UpdateFieldDefinitionInput){
-            return this.fieldService.update(id, body)
+           @Body({schema: UpdateFieldDefinitionSchema}) body: UpdateFieldDefinitionInput,
+           @CurrentUser() user: AuthenticatedUser,){
+            return this.fieldService.update(id, body, user.id)
     }
 
     @Delete(':id')
-    delete(@Param('id', {schema: PositiveBigIntStringSchema}) id: bigint){
-        return this.fieldService.delete(id)
+    delete(
+        @Param('id', {schema: PositiveBigIntStringSchema}) id: bigint,
+        @CurrentUser() user: AuthenticatedUser,
+    ){
+        return this.fieldService.delete(id, user.id)
     }
 
 

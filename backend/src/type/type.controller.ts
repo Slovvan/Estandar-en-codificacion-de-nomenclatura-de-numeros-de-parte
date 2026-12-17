@@ -1,4 +1,5 @@
 import {Body, Controller, Delete, Get, Param, Patch, Post} from '@nestjs/common';
+import { CurrentUser, type AuthenticatedUser } from '../auth/auth.decorators.js';
 import { CreateTypeSchema, UpdateTypeSchema,
         type CreateTypeInput, type UpdateTypeInput} from './type.schema.js';
 import { TypeService } from './type.service.js';
@@ -20,19 +21,27 @@ export class TypeController {
         }
 
         @Post()
-        create(@Body({schema: CreateTypeSchema}) body: CreateTypeInput){
-            return this.typeService.create(body)
+        create(
+            @Body({schema: CreateTypeSchema}) body: CreateTypeInput,
+            @CurrentUser() user: AuthenticatedUser,
+        ){
+            return this.typeService.create(body, user.id)
         }
 
         @Patch(':id')
         update(
             @Param('id', { schema: PositiveBigIntStringSchema}) id: bigint,
-            @Body({schema: UpdateTypeSchema}) body: UpdateTypeInput){
-                return this.typeService.update(id, body)
+            @Body({schema: UpdateTypeSchema}) body: UpdateTypeInput,
+            @CurrentUser() user: AuthenticatedUser,
+        ){
+                return this.typeService.update(id, body, user.id)
         }
 
         @Delete(':id')
-        delete(@Param('id', {schema: PositiveBigIntStringSchema}) id: bigint){
-            return this.typeService.delete(id)
+        delete(
+            @Param('id', {schema: PositiveBigIntStringSchema}) id: bigint,
+            @CurrentUser() user: AuthenticatedUser,
+        ){
+            return this.typeService.delete(id, user.id)
         }
 }
