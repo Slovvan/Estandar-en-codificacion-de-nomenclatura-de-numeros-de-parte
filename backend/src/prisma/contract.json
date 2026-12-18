@@ -35,6 +35,13 @@
         "models": {
           "Device": {
             "fields": {
+              "comments": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "description": {
                 "nullable": false,
                 "type": {
@@ -56,6 +63,31 @@
                   "kind": "scalar"
                 }
               },
+              "manufacturer": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "mtl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "mxn_per_unit": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 14,
+                    "scale": 4
+                  }
+                }
+              },
               "original_description": {
                 "nullable": false,
                 "type": {
@@ -70,10 +102,57 @@
                   "kind": "scalar"
                 }
               },
+              "quantity": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 3
+                  }
+                }
+              },
+              "released_date": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/date-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "stock": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 14,
+                    "scale": 3
+                  }
+                }
+              },
+              "total_usd": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 14,
+                    "scale": 2
+                  }
+                }
+              },
               "type_id": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "unit": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -91,6 +170,24 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "usd_per_unit": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 14,
+                    "scale": 4
+                  }
+                }
+              },
+              "vendor": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               }
@@ -113,7 +210,7 @@
               },
               "type": {
                 "cardinality": "N:1",
-                "nullable": false,
+                "nullable": true,
                 "on": {
                   "localFields": [
                     "type_id"
@@ -146,6 +243,9 @@
             },
             "storage": {
               "fields": {
+                "comments": {
+                  "column": "comments"
+                },
                 "description": {
                   "column": "description"
                 },
@@ -155,20 +255,50 @@
                 "id": {
                   "column": "id"
                 },
+                "manufacturer": {
+                  "column": "manufacturer"
+                },
+                "mtl": {
+                  "column": "mtl"
+                },
+                "mxn_per_unit": {
+                  "column": "mxn_per_unit"
+                },
                 "original_description": {
                   "column": "original_description"
                 },
                 "part_num": {
                   "column": "part_num"
                 },
+                "quantity": {
+                  "column": "quantity"
+                },
+                "released_date": {
+                  "column": "released_date"
+                },
+                "stock": {
+                  "column": "stock"
+                },
+                "total_usd": {
+                  "column": "total_usd"
+                },
                 "type_id": {
                   "column": "type_id"
+                },
+                "unit": {
+                  "column": "unit"
                 },
                 "updated_at": {
                   "column": "updated_at"
                 },
                 "updated_by": {
                   "column": "updated_by"
+                },
+                "usd_per_unit": {
+                  "column": "usd_per_unit"
+                },
+                "vendor": {
+                  "column": "vendor"
                 }
               },
               "namespaceId": "public",
@@ -781,6 +911,11 @@
           "table": {
             "Device": {
               "columns": {
+                "comments": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "description": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -804,6 +939,25 @@
                   },
                   "nullable": false
                 },
+                "manufacturer": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "mtl": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "mxn_per_unit": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 14,
+                    "scale": 4
+                  }
+                },
                 "original_description": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -814,10 +968,47 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
+                "quantity": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 3
+                  }
+                },
+                "released_date": {
+                  "codecId": "pg/date-string@1",
+                  "dataType": "pg/date",
+                  "nullable": true
+                },
+                "stock": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 14,
+                    "scale": 3
+                  }
+                },
+                "total_usd": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 14,
+                    "scale": 2
+                  }
+                },
                 "type_id": {
                   "codecId": "pg/int8@1",
                   "dataType": "pg/int8",
-                  "nullable": false
+                  "nullable": true
+                },
+                "unit": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 },
                 "updated_at": {
                   "codecId": "pg/timestamptz-date@1",
@@ -835,6 +1026,20 @@
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": false
+                },
+                "usd_per_unit": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 14,
+                    "scale": 4
+                  }
+                },
+                "vendor": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 }
               },
               "foreignKeys": [
@@ -1348,7 +1553,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "8aef8f3939c642757462c9ff7567a27ad7b9c5c8383138f5c8655c8e0ea0d2c4"
+    "storageHash": "92d7ce989a4c2bacd29e18e0dbf0cc59ecbcaf6cb980c44596e57d67f1a8134e"
   },
   "execution": {
     "executionHash": "6824b16f87a5c68dd183f227bb9d9e0ed88a43546a7a9c842274469296341356",

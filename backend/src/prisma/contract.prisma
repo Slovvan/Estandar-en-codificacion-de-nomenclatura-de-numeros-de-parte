@@ -16,12 +16,23 @@ model User {
 
 model Device {
   id                   BigInt                @id @default(autoincrement())
-  type_id              BigInt
-  type                 Device_type           @relation(fields: [type_id], references: [id], onDelete: Restrict)
+  mtl                  Int?
+  type_id              BigInt?
+  type                 Device_type?          @relation(fields: [type_id], references: [id], onDelete: Restrict)
   part_num             String?
   field_values         Json(storage: jsonb)  @default(json`{}`)
   description          String
   original_description String
+  quantity             Decimal(precision: 12, scale: 3)?
+  unit                 String?
+  manufacturer         String?
+  vendor               String?
+  mxn_per_unit         Decimal(precision: 14, scale: 4)?
+  usd_per_unit         Decimal(precision: 14, scale: 4)?
+  total_usd            Decimal(precision: 14, scale: 2)?
+  stock                Decimal(precision: 14, scale: 3)?
+  comments             String?
+  released_date        Date?
   updated_by           Int
   updatedBy            User                  @relation(fields: [updated_by], references: [id], onDelete: Restrict)
   updated_at           DateTime              @default(now()) @onCreate(now()) @onUpdate(now())

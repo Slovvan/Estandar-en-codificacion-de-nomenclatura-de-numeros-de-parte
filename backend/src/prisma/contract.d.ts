@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'8aef8f3939c642757462c9ff7567a27ad7b9c5c8383138f5c8655c8e0ea0d2c4'>;
+  StorageHashBase<'92d7ce989a4c2bacd29e18e0dbf0cc59ecbcaf6cb980c44596e57d67f1a8134e'>;
 export type ExecutionHash =
   ExecutionHashBase<'6824b16f87a5c68dd183f227bb9d9e0ed88a43546a7a9c842274469296341356'>;
 export type ProfileHash =
@@ -305,16 +305,27 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 
 export namespace Models {
   export type public_Device = {
+    comments: FieldOutputTypes['public']['Device']['comments'];
     description: FieldOutputTypes['public']['Device']['description'];
     field_values: FieldOutputTypes['public']['Device']['field_values'];
     id: FieldOutputTypes['public']['Device']['id'];
+    manufacturer: FieldOutputTypes['public']['Device']['manufacturer'];
+    mtl: FieldOutputTypes['public']['Device']['mtl'];
+    mxn_per_unit: FieldOutputTypes['public']['Device']['mxn_per_unit'];
     original_description: FieldOutputTypes['public']['Device']['original_description'];
     part_num: FieldOutputTypes['public']['Device']['part_num'];
+    quantity: FieldOutputTypes['public']['Device']['quantity'];
+    released_date: FieldOutputTypes['public']['Device']['released_date'];
+    stock: FieldOutputTypes['public']['Device']['stock'];
+    total_usd: FieldOutputTypes['public']['Device']['total_usd'];
     type_id: FieldOutputTypes['public']['Device']['type_id'];
+    unit: FieldOutputTypes['public']['Device']['unit'];
     updated_at: FieldOutputTypes['public']['Device']['updated_at'];
     updated_by: FieldOutputTypes['public']['Device']['updated_by'];
+    usd_per_unit: FieldOutputTypes['public']['Device']['usd_per_unit'];
+    vendor: FieldOutputTypes['public']['Device']['vendor'];
     files: public_Device_file[];
-    type: public_Device_type;
+    type: public_Device_type | null;
     updatedBy: public_User;
     readonly [RelationKeys]?: 'files' | 'type' | 'updatedBy';
   };
@@ -414,6 +425,12 @@ type ContractBase = Omit<
           readonly table: {
             readonly Device: {
               columns: {
+                readonly comments: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly description: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -440,6 +457,25 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly manufacturer: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly mtl: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly mxn_per_unit: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 14; readonly scale: 4 };
+                  readonly many: false;
+                };
                 readonly original_description: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -452,10 +488,43 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly quantity: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 12; readonly scale: 3 };
+                  readonly many: false;
+                };
+                readonly released_date: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly stock: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 14; readonly scale: 3 };
+                  readonly many: false;
+                };
+                readonly total_usd: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 14; readonly scale: 2 };
+                  readonly many: false;
+                };
                 readonly type_id: {
                   readonly dataType: 'pg/int8';
                   readonly codecId: 'pg/int8@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly unit: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly updated_at: {
@@ -470,6 +539,19 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly usd_per_unit: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 14; readonly scale: 4 };
+                  readonly many: false;
+                };
+                readonly vendor: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
               };
@@ -945,6 +1027,10 @@ type ContractBase = Omit<
         readonly models: {
           readonly Device: {
             readonly fields: {
+              readonly comments: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly description: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -957,6 +1043,22 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
               };
+              readonly manufacturer: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly mtl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly mxn_per_unit: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 4 };
+                };
+              };
               readonly original_description: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -965,9 +1067,41 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly quantity: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 12; readonly scale: 3 };
+                };
+              };
+              readonly released_date: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly stock: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 3 };
+                };
+              };
+              readonly total_usd: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 2 };
+                };
+              };
               readonly type_id: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly unit: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly updated_at: {
                 readonly nullable: false;
@@ -980,6 +1114,18 @@ type ContractBase = Omit<
               readonly updated_by: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly usd_per_unit: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 4 };
+                };
+              };
+              readonly vendor: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
             };
             readonly relations: {
@@ -1000,7 +1146,7 @@ type ContractBase = Omit<
                   readonly model: 'Device_type';
                 };
                 readonly cardinality: 'N:1';
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly on: {
                   readonly localFields: readonly ['type_id'];
                   readonly targetFields: readonly ['id'];
@@ -1020,14 +1166,25 @@ type ContractBase = Omit<
               readonly table: 'Device';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly comments: { readonly column: 'comments' };
                 readonly description: { readonly column: 'description' };
                 readonly field_values: { readonly column: 'field_values' };
                 readonly id: { readonly column: 'id' };
+                readonly manufacturer: { readonly column: 'manufacturer' };
+                readonly mtl: { readonly column: 'mtl' };
+                readonly mxn_per_unit: { readonly column: 'mxn_per_unit' };
                 readonly original_description: { readonly column: 'original_description' };
                 readonly part_num: { readonly column: 'part_num' };
+                readonly quantity: { readonly column: 'quantity' };
+                readonly released_date: { readonly column: 'released_date' };
+                readonly stock: { readonly column: 'stock' };
+                readonly total_usd: { readonly column: 'total_usd' };
                 readonly type_id: { readonly column: 'type_id' };
+                readonly unit: { readonly column: 'unit' };
                 readonly updated_at: { readonly column: 'updated_at' };
                 readonly updated_by: { readonly column: 'updated_by' };
+                readonly usd_per_unit: { readonly column: 'usd_per_unit' };
+                readonly vendor: { readonly column: 'vendor' };
               };
             };
           };

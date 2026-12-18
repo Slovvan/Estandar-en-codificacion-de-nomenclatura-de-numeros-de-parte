@@ -23,6 +23,13 @@ describe('table request schemas', () => {
     expect(() => UpdateTypeSchema.parse({})).toThrow();
     expect(() =>
       CreateDeviceSchema.parse({
+        description: 'Pump',
+        originalDescription: 'Cooling pump',
+        quantity: '1.2345',
+      }),
+    ).toThrow();
+    expect(() =>
+      CreateDeviceSchema.parse({
         typeId: '0',
         description: 'Pump',
         originalDescription: 'Cooling pump',
