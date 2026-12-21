@@ -6,7 +6,7 @@ import { AppModule } from './app.module.js';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const allowedOrigins = (
-    process.env['FRONTEND_ORIGIN'] ?? 'http://localhost:3000'
+    process.env['FRONTEND_ORIGIN'] ?? 'http://localhost:5173'
   )
     .split(',')
     .map((origin) => origin.trim())

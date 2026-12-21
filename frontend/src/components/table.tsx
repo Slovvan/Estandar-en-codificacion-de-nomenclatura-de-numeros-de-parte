@@ -12,3 +12,11 @@ export default function Table(props: { rows: GridRowsProp; columns: GridColDef[]
         </div>
     )
 }
+
+const styleSheet: { table: React.CSSProperties;} = {
+    table: {
+        width: '100%',
+        height: '100%',
+        backgroundColor: "white"
+    },
+}
