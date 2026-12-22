@@ -50,7 +50,7 @@ export default function ClippedDrawer() {
         <Toolbar />
         <Box style={styleSheet.sidebar} sx={{ overflow: 'auto' }}>
           <List>
-            {['Dashboard', 'Registers', 'Create', 'Create-Type', 'Import/Export'].map((text, index) => (
+            {['Dashboard', 'Registers', 'Create', 'Create-Type', 'Import/Export', 'Logs'].map((text, index) => (
               <ListItem key={text} disablePadding>
                 <ListItemButton>
                   <ListItemText primary={text} onClick={() => handleNavigate(text)} />

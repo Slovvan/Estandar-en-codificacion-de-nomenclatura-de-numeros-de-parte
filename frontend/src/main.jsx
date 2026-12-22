@@ -7,7 +7,7 @@ import Dashboard from './pages/dashboard.tsx'
 import Create from './pages/create.tsx'
 import Login from './pages/login.tsx'
 import CreateType from './pages/createType.tsx'
-import Edit from './pages/edit.tsx'
+import Edit from './components/edit.tsx'
 import Registers from "./pages/registers.tsx"
 import Logs from "./pages/logs.tsx"
 import ImportExport from "./pages/importsExports.tsx"
@@ -26,7 +26,7 @@ const router = createBrowserRouter([
         element: <Navigate to="/Dashboard" replace />,
       },
       {
-        path: "/Dashboard",
+        path: "/dashboard",
         element: <Dashboard />,
       },
       {
@@ -34,11 +34,11 @@ const router = createBrowserRouter([
         element: <Registers />,
       },
       {
-        path: "/Create",
+        path: "/create",
         element: <Create />,
       },
       {
-        path: "/Create-Type",
+        path: "/create-Type",
         element: <CreateType />,
       },
       {
@@ -46,7 +46,7 @@ const router = createBrowserRouter([
         element: <Edit />,
       },
       {
-        path: "/Import/Export",
+        path: "/import/Export",
         element: <ImportExport />,
       },
       {

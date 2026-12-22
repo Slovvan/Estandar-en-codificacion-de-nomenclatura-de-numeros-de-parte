@@ -54,6 +54,30 @@ describe('DevicesService', () => {
     expect(service).toBeDefined();
   });
 
+  it('returns one serialized device by ID', async () => {
+    whereDevice.mockReturnValue({
+      first: vi.fn().mockResolvedValue({
+        id: 21n,
+        type_id: null,
+        description: 'Pump',
+      }),
+    });
+
+    await expect(service.findOne(21n)).resolves.toEqual({
+      id: '21',
+      type_id: null,
+      description: 'Pump',
+    });
+  });
+
+  it('returns not found when a requested device does not exist', async () => {
+    whereDevice.mockReturnValue({
+      first: vi.fn().mockResolvedValue(null),
+    });
+
+    await expect(service.findOne(21n)).rejects.toThrow('Device 21 was not found');
+  });
+
   it('serializes BigInt IDs in responses and audit', async () => {
     createDevice.mockResolvedValue({
       id: 21n,

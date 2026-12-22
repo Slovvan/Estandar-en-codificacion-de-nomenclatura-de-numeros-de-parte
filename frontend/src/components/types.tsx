@@ -38,13 +38,6 @@ type TypeField = {
     generalEditable: boolean;
 };
 
-type TypeDraft = {
-    name: string;
-    prefix: string;
-    separator: string;
-    fields: TypeField[];
-};
-
 type DeviceField = {
     id: string;
     name: string;
@@ -91,11 +84,22 @@ type LoginResponse = {
   user: AuthenticatedUser;
 };
 
+type JsonValue =
+    | string
+    | number
+    | boolean
+    | null
+    | JsonValue[]
+    | { [key: string]: JsonValue };
+
 type DeviceResponse = {
   id: string;
   mtl: number | null;
+  type_id: string | null;
   part_num: string | null;
+  field_values: { [key: string]: JsonValue };
   description: string;
+  original_description: string;
   quantity: string | null;
   unit: string | null;
   manufacturer: string | null;
@@ -106,7 +110,183 @@ type DeviceResponse = {
   stock: string | null;
   comments: string | null;
   released_date: string | null;
+  updated_by: number;
+  updated_at: string;
 };
 
-export type { Row, columns, Props, tableProps, FieldDataType, TypeField, TypeDraft, DeviceField, DeviceType, ExtraField, ReleasedDate,  };
-export type { AuthenticatedUser, LoginResponse, DeviceResponse };
+type CreateDeviceInput = {
+  mtl?: number | null;
+  typeId?: string | null;
+  partNum?: string | null;
+  fieldValues: { [key: string]: JsonValue };
+  description: string;
+  originalDescription: string;
+  quantity?: string | null;
+  unit?: string | null;
+  manufacturer?: string | null;
+  vendor?: string | null;
+  mxnPerUnit?: string | null;
+  usdPerUnit?: string | null;
+  totalUsd?: string | null;
+  stock?: string | null;
+  comments?: string | null;
+  releasedDate?: string | null;
+};
+
+type UpdateDeviceInput = Partial<CreateDeviceInput>;
+
+type DeleteResponse = {
+  id: string;
+  deleted: true;
+};
+
+type DeviceTypeResponse = {
+    id: string;
+    name: string;
+    prefix: string | null;
+    separator: string;
+    schemaVersion: string;
+    active: boolean;
+}
+
+type DeviceTypeFieldsResponse = {
+    id: string;
+    name: string;
+    dataType: string;
+    unit: string;
+    options: string[] | null;
+    sampleValue: string;
+    uppercase: boolean;
+    required: boolean;
+    inDescription: boolean;
+    generalEditable: boolean;
+    position: number;
+    active: boolean;
+};
+
+type LogResponse = {
+    id: string;
+    createdAt: string;
+    user_id: number;
+    entity: string;
+    entity_id: string;
+    action: string;
+    old_data: JsonValue | null;
+    new_data: JsonValue | null;
+}
+
+type CreateTypeInput = {
+  name: string;
+  prefix?: string | null;
+  separator: string;
+  schemaVersion: string;
+  active?: boolean;
+};
+
+type UpdateTypeInput = Partial<CreateTypeInput>;
+
+type CreateFieldInput = {
+  typeId: string;
+  label: string;
+  dataType: string;
+  unit?: string | null;
+  options?: JsonValue | null;
+  uppercase: boolean;
+  required: boolean;
+  inDescription: boolean;
+  generalEditable: boolean;
+  position: number;
+  active: boolean;
+};
+
+type UpdateFieldInput = Partial<Omit<CreateFieldInput, 'typeId'>>;
+
+type FieldDefinitionResponse = {
+  id: string;
+  type_id: string;
+  label: string;
+  data_type: string;
+  unit: string | null;
+  options: JsonValue | null;
+  uppercase: boolean;
+  required: boolean;
+  in_description: boolean;
+  general_editable: boolean;
+  position: number;
+  active: boolean;
+};
+
+type TypeResponse = {
+  id: string;
+  name: string;
+  prefix: string | null;
+  separator: string;
+  schema_version: string;
+  active: boolean;
+};
+
+type ImportDevicesResponse = {
+  importedDevices: number;
+  fileName: string;
+};
+
+type DeviceFormValues = {
+  mtl: string;
+  partNum: string;
+  quantity: string;
+  unit: string;
+  manufacturer: string;
+  vendor: string;
+  mxnPerUnit: string;
+  usdPerUnit: string;
+  totalUsd: string;
+  stock: string;
+  comments: string;
+  releasedDate: string;
+};
+
+type FieldDraft = Omit<TypeField, 'dataType'> & {
+  dataType: string;
+  active: boolean;
+  position: number;
+};
+
+type TypeDraft = {
+  name: string;
+  prefix: string;
+  separator: string;
+  fields: FieldDraft[];
+};
+
+export type {
+    Row,
+    columns,
+    Props,
+    tableProps,
+    FieldDataType,
+    TypeField,
+    FieldDraft,
+    TypeDraft,
+    DeviceField,
+    DeviceType,
+    ExtraField,
+    ReleasedDate,
+    AuthenticatedUser,
+    LoginResponse,
+    JsonValue,
+    DeviceResponse,
+    CreateDeviceInput,
+    UpdateDeviceInput,
+    DeleteResponse,
+    DeviceTypeResponse,
+    DeviceTypeFieldsResponse,
+    LogResponse,
+    CreateTypeInput,
+    CreateFieldInput,
+    UpdateTypeInput,
+    UpdateFieldInput,
+    FieldDefinitionResponse,
+    TypeResponse,
+    ImportDevicesResponse,
+    DeviceFormValues
+};

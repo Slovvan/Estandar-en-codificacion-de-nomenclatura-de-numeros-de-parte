@@ -1,57 +1,50 @@
-import { apiRequest, setAccessToken } from './api.ts';
-import {AuthenticatedUser, LoginResponse} from '../components/types.tsx'
+import type { LogResponse } from '../components/types';
+import { apiRequest } from './api';
+import { isJsonValue, isRecord, readJsonResponse } from './api-response';
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
-
-function isLoginResponse(value: unknown): value is LoginResponse {
-  if (!isRecord(value) || !isRecord(value.user)) {
-    return false;
-  }
-
+function isLogResponse(value: unknown): value is LogResponse {
   return (
-    typeof value.accessToken === 'string' &&
-    value.tokenType === 'Bearer' &&
-    typeof value.expiresIn === 'number' &&
-    Number.isFinite(value.expiresIn) &&
-    value.expiresIn > 0 &&
-    typeof value.user.id === 'number' &&
-    typeof value.user.name === 'string' &&
-    typeof value.user.email === 'string' &&
-    typeof value.user.role === 'string'
+    isRecord(value) &&
+    typeof value.id === 'string' &&
+    typeof value.createdAt === 'string' &&
+    typeof value.user_id === 'number' &&
+    typeof value.entity === 'string' &&
+    typeof value.entity_id === 'string' &&
+    typeof value.action === 'string' &&
+    (value.old_data === null || isJsonValue(value.old_data)) &&
+    (value.new_data === null || isJsonValue(value.new_data))
   );
 }
 
-export async function login(email: string, password: string) {
-  const response = await apiRequest('/auth/login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password }),
-  });
+export async function getLogs(): Promise<LogResponse[]> {
+  const response = await apiRequest('/logs');
+  return readJsonResponse(
+    response,
+    (value): value is LogResponse[] =>
+      Array.isArray(value) && value.every(isLogResponse),
+    'No se pudieron cargar los logs.',
+    'La respuesta de logs no tiene el formato esperado.',
+  );
+}
 
-  let body: unknown;
-  try {
-    body = await response.json();
-  } catch {
-    throw new Error('El servidor devolvió una respuesta inválida.');
-  }
+export async function getLog(id: string): Promise<LogResponse | null> {
+  const response = await apiRequest(`/logs/${encodeURIComponent(id)}`);
+  return readJsonResponse(
+    response,
+    (value): value is LogResponse | null =>
+      value === null || isLogResponse(value),
+    'No se pudo cargar el log.',
+    'La respuesta del log no tiene el formato esperado.',
+  );
+}
 
-  if (!response.ok) {
-    const message = isRecord(body) ? body.message : undefined;
-    throw new Error(
-      response.status === 401
-        ? 'No se pudo iniciar sesión. Revisa tus credenciales o el acceso de tu cuenta.'
-        : typeof message === 'string'
-          ? message
-          : 'No se pudo iniciar sesión.',
-    );
-  }
-
-  if (!isLoginResponse(body)) {
-    throw new Error('La respuesta de autenticación no tiene el formato esperado.');
-  }
-
-  setAccessToken(body.accessToken, body.expiresIn);
-  return body.user;
+export async function getLogsByUser(userId: number): Promise<LogResponse[]> {
+  const response = await apiRequest(`/logs/user/${userId}`);
+  return readJsonResponse(
+    response,
+    (value): value is LogResponse[] =>
+      Array.isArray(value) && value.every(isLogResponse),
+    'No se pudieron cargar los logs del usuario.',
+    'La respuesta de logs no tiene el formato esperado.',
+  );
 }

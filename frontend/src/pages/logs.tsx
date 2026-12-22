@@ -1,64 +1,98 @@
-import type { GridRowsProp, GridColDef } from '@mui/x-data-grid';
-import type { tableProps } from '../components/types.tsx';
+import type { GridColDef, GridRowsProp } from '@mui/x-data-grid';
 import { useEffect, useState } from 'react';
-import Table from '../components/table.tsx'
+import Box from '@mui/material/Box';
+import Toolbar from '@mui/material/Toolbar';
 import ClippedDrawer from '../components/drawer.tsx';
-import Toolbar from "@mui/material/Toolbar";
-import Box from "@mui/material/Box";
-
-const rows: GridRowsProp = [
-    {id: 1, date: "12/18/2026", member: "XXXXX", event: "Actualización de Descripción", dispositive: "SENSOR INDUCTIVO PNP 24V 8MM M12"},
-    {id: 1, date: "12/18/2026", member: "XXXXX", event: "Actualización de Descripción", dispositive: "SENSOR INDUCTIVO PNP 24V 8MM M12"},
-    {id: 1, date: "12/18/2026", member: "XXXXX", event: "Actualización de Descripción", dispositive: "SENSOR INDUCTIVO PNP 24V 8MM M12"},
-];
+import Table from '../components/table.tsx';
+import { getLogs } from '../lib/logs.api.ts';
 
 const columns: GridColDef[] = [
-    {field: "date", headerName: "Fecha", width: 150},
-    {field: "member", headerName: "Miembro", width: 150},
-    {field: "event", headerName: "Evento", width: 300},
-    {field: "dispositive", headerName: "Dispositivo", width: 300}, 
-]
+  { field: 'entity', headerName: 'Entity', width: 100 },
+  { field: 'action', headerName: 'Action', width: 100 },
+  { field: 'createdAt', headerName: 'Date', width: 300 },
+  { field: 'userId', headerName: 'User ID', width: 80 },
+];
+export default function Logs() {
+  const [rows, setRows] = useState<GridRowsProp>([]);
+  const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
 
-export default function Dashboard() {
-
-    const [items, setItems] = useState<tableProps>({ rows: rows, columns: columns });
-
-    useEffect(() => {
-        setItems({ rows: rows, columns: columns });
-    }, []);
-
-    const getItems = async() => {
-        //call to database to obtain
+  useEffect(() => {
+    async function loadLogs() {
+      try {
+        const logs = await getLogs();
+        setRows(
+          logs.map((log) => ({
+            id: log.id,
+            createdAt: log.createdAt,
+            entity: log.entity ?? '',
+            action: log.action ?? '',
+            userId: log.user_id,
+          })),
+        );
+      } catch (loadError) {
+        setError(
+          loadError instanceof Error
+            ? loadError.message
+            : 'No se pudieron cargar los logs.',
+        );
+      } finally {
+        setIsLoading(false);
+      }
     }
 
-    return (
-        <div className='dashboard' style={styleSheet.dashboard}>
-             <ClippedDrawer></ClippedDrawer>
-                <Box component="main"
-                    sx={{
-                        flexGrow: 1,
-                        minWidth: 0,
-                        p: 3,
-                    }}>
-            <Toolbar />
-            <div className="tables" style={styleSheet.tables}><Table rows={items.rows} columns={items.columns} /></div>
-            </Box>
-        </div>
-    )
-}
-const styleSheet: { tables: React.CSSProperties; sidebar: React.CSSProperties; dashboard: React.CSSProperties;} = {
-    tables: {
-        width: '100%',
-        display: "flex",
-        justifyContent: "center",
-        backgroundColor: "white"
-    },
-    sidebar: {
-    },
-    dashboard: {
-        
+    void loadLogs();
+  }, []);
 
-    }
-
-   
+  return (
+    <div className="logs" style={styleSheet.logs}>
+      <div style={styleSheet.layout}>
+        <ClippedDrawer />
+        <Box
+          component="main"
+          sx={{
+            flexGrow: 1,
+            minWidth: 0,
+            p: 3,
+          }}
+        >
+          <Toolbar />
+          <div style={styleSheet.main}>
+            {isLoading && <p role="status">Cargando logs</p>}
+            {error && <p role="alert">{error}</p>}
+            {!isLoading && !error && rows.length === 0 && (
+              <p>No hay logs registrados.</p>
+            )}
+            <div className="tables" style={styleSheet.tables}>
+              <Table rows={rows} columns={columns} />
+            </div>
+          </div>
+        </Box>
+      </div>
+    </div>
+  );
 }
+
+const styleSheet: {layout: React.CSSProperties; main: React.CSSProperties; tables: React.CSSProperties; logs: React.CSSProperties;} = {
+  layout: {
+    width: '100%',
+    height: '100%',
+    display: 'flex',
+    backgroundColor: 'white',
+  },
+  main: {
+    display: 'flex',
+    flexDirection: 'column',
+    flex: 1,
+    minWidth: 0,
+  },
+  tables: {
+    width: '100%',
+    height: '100%',
+    minWidth: 0,
+  },
+  logs: {
+    width: '100%',
+    height: '100%',
+  },
+};

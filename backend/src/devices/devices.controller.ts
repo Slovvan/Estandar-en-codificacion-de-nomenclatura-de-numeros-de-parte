@@ -30,6 +30,11 @@ export class DevicesController {
     return this.devicesService.findAll();
   }
 
+  @Get(':id')
+  findOne(@Param('id', { schema: PositiveBigIntStringSchema }) id: bigint) {
+    return this.devicesService.findOne(id);
+  }
+
   @Post()
   create(
     @Body({ schema: CreateDeviceSchema }) body: CreateDeviceInput,

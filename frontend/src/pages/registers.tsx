@@ -4,7 +4,7 @@ import Box from '@mui/material/Box';
 import Toolbar from '@mui/material/Toolbar';
 import ClippedDrawer from '../components/drawer.tsx';
 import Table from '../components/table.tsx';
-import { getData } from '../lib/data.api.ts';
+import { getDevices } from '../lib/device.api.ts';
 
 const columns: GridColDef[] = [
   { field: 'mtl', headerName: 'MTL', width: 80 },
@@ -30,7 +30,7 @@ export default function Registers() {
   useEffect(() => {
     async function loadDevices() {
       try {
-        const devices = await getData();
+        const devices = await getDevices();
         setRows(
           devices.map((device) => ({
             id: device.id,

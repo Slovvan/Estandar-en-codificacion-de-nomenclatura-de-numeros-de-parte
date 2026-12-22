@@ -31,10 +31,11 @@ export async function apiRequest(path: string, init: RequestInit = {}) {
   if (token) {
     headers.set('Authorization', `Bearer ${token}`);
   }
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
 
   let response: Response;
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
+    response = await fetch(`${API_BASE_URL}${normalizedPath}`, {
       ...init,
       headers,
     });

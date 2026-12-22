@@ -63,6 +63,15 @@ export class DevicesService {
     return devices.map((device) => this.toResponse(device));
   }
 
+  async findOne(id: bigint) {
+    const device = await db.orm.public.Device.where({ id }).first();
+    if (!device) {
+      throw new NotFoundException(`Device ${id.toString()} was not found`);
+    }
+
+    return this.toResponse(device);
+  }
+
   async update(id: bigint, updates: UpdateDeviceInput, actorUserId: number) {
     const updated = await db.transaction(async (tx) => {
       const existing = await tx.orm.public.Device.where({ id }).first();

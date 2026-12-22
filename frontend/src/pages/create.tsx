@@ -1,497 +1,395 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import Box from '@mui/material/Box';
 import Toolbar from '@mui/material/Toolbar';
-import ClippedDrawer from '../components/drawer.tsx';
-import { DeviceField, DeviceType, ExtraField, ReleasedDate} from '../components/types.tsx'
+import ClippedDrawer from '../components/drawer';
+import type {
+  CreateDeviceInput,
+  DeviceTypeFieldsResponse,
+  DeviceTypeResponse,
+  DeviceFormValues
+} from '../components/types';
+import { createDevice } from '../lib/device.api';
+import { formatDescriptionValue } from '../components/tools';
+import { getFields, getTypes } from '../lib/type.api';
+import { useNavigate } from 'react-router';
 
-const sensorType: DeviceType = {
-    id: 'sensor-template',
-    name: 'Sensor',
-    prefix: 'Sensor',
-    separator: ' ',
-    fields: [
-        {
-            id: 'technology',
-            name: 'Tecnología',
-            dataType: 'Lista de Opciones',
-            unit: '',
-            options: ['Inductivo', 'Capacitivo'],
-            sampleValue: 'Inductivo',
-            uppercase: true,
-            required: true,
-            inDescription: true,
-        },
-        {
-            id: 'output',
-            name: 'Salida',
-            dataType: 'Texto',
-            unit: '',
-            options: null,
-            sampleValue: 'PNP',
-            uppercase: true,
-            required: true,
-            inDescription: true,
-        },
-        {
-            id: 'voltage',
-            name: 'Voltaje',
-            dataType: 'Texto',
-            unit: 'V',
-            options: null,
-            sampleValue: '24V',
-            uppercase: true,
-            required: true,
-            inDescription: true,
-        },
-        {
-            id: 'distance',
-            name: 'Distancia',
-            dataType: 'Texto',
-            unit: 'MM',
-            options: null,
-            sampleValue: '8MM',
-            uppercase: true,
-            required: true,
-            inDescription: true,
-        },
-        {
-            id: 'connection',
-            name: 'Conexión',
-            dataType: 'Texto',
-            unit: '',
-            options: null,
-            sampleValue: 'M12',
-            uppercase: true,
-            required: true,
-            inDescription: true,
-        },
-        {
-            id: 'field-8',
-            name: 'Field 8',
-            dataType: 'Texto',
-            unit: '',
-            options: null,
-            sampleValue: '',
-            uppercase: true,
-            required: false,
-            inDescription: true,
-        },
-        {
-            id: 'field-9',
-            name: 'Field 9',
-            dataType: 'Texto',
-            unit: '',
-            options: null,
-            sampleValue: '',
-            uppercase: true,
-            required: false,
-            inDescription: true,
-        },
-    ],
+function getTodayDate() {
+  const today = new Date();
+  const month = String(today.getMonth() + 1).padStart(2, '0');
+  const day = String(today.getDate()).padStart(2, '0');
+  return `${today.getFullYear()}-${month}-${day}`;
+}
+
+const emptyDeviceValues: DeviceFormValues = {
+  mtl: '',
+  partNum: '',
+  quantity: '',
+  unit: '',
+  manufacturer: '',
+  vendor: '',
+  mxnPerUnit: '',
+  usdPerUnit: '',
+  totalUsd: '',
+  stock: '',
+  comments: '',
+  releasedDate: getTodayDate(),
 };
 
-function isDeviceType(value: unknown): value is DeviceType {
-    if (typeof value !== 'object' || value === null) {
-        return false;
+export default function Create() {
+  const [deviceTypes, setDeviceTypes] = useState<DeviceTypeResponse[]>([]);
+  const [selectedTypeId, setSelectedTypeId] = useState('');
+  const [deviceTypeFields, setDeviceTypeFields] = useState<DeviceTypeFieldsResponse[]>([]);
+  const [fieldValues, setFieldValues] = useState<Record<string, string>>({});
+  const [deviceValues, setDeviceValues] = useState<DeviceFormValues>(emptyDeviceValues);
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+  const [isLoadingTypes, setIsLoadingTypes] = useState(true);
+  const [isLoadingFields, setIsLoadingFields] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    let isCurrent = true;
+
+    async function loadTypes() {
+      try {
+        const types = (await getTypes()).filter((type) => type.active);
+        if (!isCurrent) return;
+
+        setDeviceTypes(types);
+      } catch (loadError) {
+        if (isCurrent) {
+          setError(
+            loadError instanceof Error
+              ? loadError.message
+              : 'No se pudieron cargar los tipos de dispositivo.',
+          );
+        }
+      } finally {
+        if (isCurrent) setIsLoadingTypes(false);
+      }
     }
 
-    const type = value as Record<string, unknown>;
-    return typeof type.id === 'string'
-        && typeof type.name === 'string'
-        && typeof type.prefix === 'string'
-        && typeof type.separator === 'string'
-        && Array.isArray(type.fields)
-        && type.fields.every((field: unknown) => {
-            if (typeof field !== 'object' || field === null) {
-                return false;
-            }
-
-            const candidate = field as Record<string, unknown>;
-            return typeof candidate.id === 'string'
-                && typeof candidate.name === 'string'
-                && ['Texto', 'Números', 'Lista de Opciones'].includes(String(candidate.dataType))
-                && typeof candidate.sampleValue === 'string'
-                && typeof candidate.uppercase === 'boolean'
-                && typeof candidate.required === 'boolean'
-                && typeof candidate.inDescription === 'boolean'
-                && typeof candidate.unit === 'string'
-                && (candidate.options === null
-                    || (Array.isArray(candidate.options)
-                        && candidate.options.every((option) => typeof option === 'string')));
-        });
-}
-
-function getSampleValues(type: DeviceType): Record<string, string> {
-    return Object.fromEntries(type.fields.map((field) => [field.id, field.sampleValue]));
-}
-
-function getInitialDate(): ReleasedDate {
-    const now = new Date();
-    return {
-        day: now.getDate(),
-        month: now.getMonth() + 1,
-        year: now.getFullYear(),
+    void loadTypes();
+    return () => {
+      isCurrent = false;
     };
-}
+  }, []);
 
-export default function Create() {
-    const [deviceTypes, setDeviceTypes] = useState<DeviceType[]>([sensorType]);
-    const [selectedTypeId, setSelectedTypeId] = useState(sensorType.id);
-    const [partNumber, setPartNumber] = useState('NP-00001');
-    const [fieldValues, setFieldValues] = useState<Record<string, string>>(
-        getSampleValues(sensorType),
-    );
-    const [extraFields, setExtraFields] = useState<ExtraField[]>([]);
-    const [releasedDate, setReleasedDate] = useState<ReleasedDate>(getInitialDate);
-    const [imageData, setImageData] = useState<string | null>(null);
-    const [error, setError] = useState('');
-    const [message, setMessage] = useState('');
+  useEffect(() => {
+    if (!selectedTypeId) {
+      setDeviceTypeFields([]);
+      setFieldValues({});
+      setIsLoadingFields(false);
+      return;
+    }
 
-    const selectedType = deviceTypes.find((type) => type.id === selectedTypeId) ?? sensorType;
+    let isCurrent = true;
+    setIsLoadingFields(true);
 
-    useEffect(() => {
-        try {
-            const storedTypes = localStorage.getItem('deviceTypes');
-            if (!storedTypes) {
-                return;
-            }
+    async function loadFields() {
+      try {
+        const fields = (await getFields(selectedTypeId)).filter((field) => field.active);
+        if (!isCurrent) return;
 
-            const parsedTypes: unknown = JSON.parse(storedTypes);
-            if (!Array.isArray(parsedTypes) || !parsedTypes.every(isDeviceType)) {
-                throw new Error('La lista de tipos guardada tiene un formato no válido.');
-            }
-
-            if (parsedTypes.length > 0) {
-                setDeviceTypes(parsedTypes);
-                setSelectedTypeId(parsedTypes[0].id);
-                setFieldValues(getSampleValues(parsedTypes[0]));
-            }
-        } catch (loadError) {
-            setError(loadError instanceof Error
-                ? `No se pudieron cargar los tipos guardados: ${loadError.message}`
-                : 'No se pudieron cargar los tipos guardados.');
+        setDeviceTypeFields(fields);
+        setFieldValues({});
+      } catch (loadError) {
+        if (isCurrent) {
+          setDeviceTypeFields([]);
+          setError(
+            loadError instanceof Error
+              ? loadError.message
+              : 'No se pudieron cargar los campos del tipo.',
+          );
         }
-    }, []);
+      } finally {
+        if (isCurrent) setIsLoadingFields(false);
+      }
+    }
 
-    const description = [
-        selectedType.prefix.trim().toUpperCase(),
-        ...selectedType.fields
-            .filter((field) => field.inDescription && fieldValues[field.id]?.trim())
-            .map((field) => {
-                const value = fieldValues[field.id].trim();
-                return field.uppercase ? value.toUpperCase() : value;
-            }),
-        ...extraFields
-            .filter((field) => field.value.trim())
-            .map((field) => field.value.trim().toUpperCase()),
-    ].filter(Boolean).join(selectedType.separator);
+    void loadFields();
+    return () => {
+      isCurrent = false;
+    };
+  }, [selectedTypeId]);
 
-    const updateReleasedDate = (updates: Partial<ReleasedDate>) => {
-        setReleasedDate((current) => {
-            const nextDate = { ...current, ...updates };
-            const lastDay = new Date(nextDate.year, nextDate.month, 0).getDate();
-            return { ...nextDate, day: Math.min(nextDate.day, lastDay) };
-        });
+  const selectedType = deviceTypes.find((type) => type.id === selectedTypeId);
+  const descriptionParts = [
+    selectedType?.prefix?.trim().toUpperCase() ?? '',
+    ...deviceTypeFields
+      .filter((field) => field.inDescription)
+      .map((field) => formatDescriptionValue(
+        fieldValues[field.id] ?? '',
+        field.unit,
+        field.uppercase,
+      )),
+  ].filter(Boolean);
+  const description = descriptionParts.join(selectedType?.separator ?? ' ');
+
+  const handleDeviceValueChange = (
+    field: keyof DeviceFormValues,
+    value: string,
+  ) => {
+    setDeviceValues((current) => ({ ...current, [field]: value }));
+  };
+
+  const handleTypeChange = (event: ChangeEvent<HTMLSelectElement>) => {
+    const typeId = event.currentTarget.value;
+    setSelectedTypeId(typeId);
+    setDeviceTypeFields([]);
+    setFieldValues({});
+    setIsLoadingFields(Boolean(typeId));
+    setError('');
+    setMessage('');
+  };
+
+  const handleFieldValueChange = (
+    fieldId: string,
+    event: ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+  ) => {
+    const value = event.currentTarget.value;
+    setFieldValues((current) => ({ ...current, [fieldId]: value }));
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError('');
+    setMessage('');
+
+    if (!selectedType) {
+      setError('Selecciona un tipo de dispositivo.');
+      return;
+    }
+    if (!description.trim()) {
+      setError('Completa los campos necesarios para generar la descripción.');
+      return;
+    }
+
+    const mtl = deviceValues.mtl.trim() ? Number(deviceValues.mtl) : null;
+    if (mtl !== null && (!Number.isSafeInteger(mtl) || mtl < 1)) {
+      setError('MTL debe ser un número entero positivo.');
+      return;
+    }
+
+    const payload: CreateDeviceInput = {
+      mtl,
+      typeId: selectedType.id,
+      partNum: deviceValues.partNum.trim() || null,
+      fieldValues,
+      description,
+      originalDescription: description,
+      quantity: deviceValues.quantity.trim() || null,
+      unit: deviceValues.unit.trim() || null,
+      manufacturer: deviceValues.manufacturer.trim() || null,
+      vendor: deviceValues.vendor.trim() || null,
+      mxnPerUnit: deviceValues.mxnPerUnit.trim() || null,
+      usdPerUnit: deviceValues.usdPerUnit.trim() || null,
+      totalUsd: deviceValues.totalUsd.trim() || null,
+      stock: deviceValues.stock.trim() || null,
+      comments: deviceValues.comments.trim() || null,
+      releasedDate: deviceValues.releasedDate || null,
     };
 
-    const handleTypeChange = (typeId: string) => {
-        const type = deviceTypes.find((item) => item.id === typeId);
-        if (!type) {
-            setError('No se encontró el tipo de dispositivo seleccionado.');
-            return;
-        }
+    setIsSaving(true);
+    try {
+      const createdDevice = await createDevice(payload);
+      setMessage(
+        `Dispositivo ${createdDevice.part_num ?? createdDevice.id} creado correctamente.`,
+      );
+      setDeviceValues({ ...emptyDeviceValues, releasedDate: getTodayDate() });
+      setFieldValues({});
+    } catch (saveError) {
+      setError(
+        saveError instanceof Error
+          ? saveError.message
+          : 'No se pudo guardar el dispositivo.',
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
-        setSelectedTypeId(type.id);
-        setFieldValues(getSampleValues(type));
-        setError('');
-        setMessage('');
-    };
+  const discardDevice = () => {
+    setDeviceValues({ ...emptyDeviceValues, releasedDate: getTodayDate() });
+    setFieldValues({});
+    setError('');
+    setMessage('');
+  };
 
-    const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
-        const file = event.currentTarget.files?.[0];
-        setImageData(null);
-        setError('');
-        setMessage('');
+  const handleCopyDescription = async () => {
+    try {
+      await navigator.clipboard.writeText(description);
+      setError('');
+      setMessage('Descripción copiada.');
+    } catch {
+      setError('No se pudo copiar. Revisa los permisos del navegador.');
+      setMessage('');
+    }
+  };
 
-        if (!file) {
-            return;
-        }
-        if (!file.type.startsWith('image/')) {
-            setError('Selecciona un archivo de imagen válido.');
-            event.currentTarget.value = '';
-            return;
-        }
+  const handletypeFieldCreate = () => {
+    selectedTypeId ? navigate('/create-Type', {state:selectedTypeId}) : navigate('/create-Type')
+  }
 
-        const reader = new FileReader();
-        reader.onload = () => {
-            if (typeof reader.result === 'string') {
-                setImageData(reader.result);
-            } else {
-                setError('No se pudo leer la imagen seleccionada.');
-            }
-        };
-        reader.onerror = () => setError('No se pudo leer la imagen seleccionada.');
-        reader.readAsDataURL(file);
-    };
+  const renderTextField = (
+    label: string,
+    field: keyof DeviceFormValues,
+    type = 'text',
+    step?: string,
+  ) => (
+    <p key={field}>
+      <label>
+        {label}
+        <input
+          name={field}
+          type={type}
+          step={step}
+          min={field === 'mtl' ? '1' : type === 'number' ? '0' : undefined}
+          value={deviceValues[field]}
+          onChange={(event) => handleDeviceValueChange(field, event.currentTarget.value)}
+        />
+      </label>
+    </p>
+  );
 
-    const copyDescription = async () => {
-        try {
-            await navigator.clipboard.writeText(description);
-            setMessage('Descripción copiada.');
-            setError('');
-        } catch {
-            setError('No se pudo copiar. Revisa los permisos del navegador.');
-            setMessage('');
-        }
-    };
+  return (
+    <div className="dashboard" style={styleSheet.dashboard}>
+      <div style={styleSheet.layout}>
+        <ClippedDrawer />
+        <Box
+          component="main"
+          sx={{
+            flexGrow: 1,
+            minWidth: 0,
+            p: 3,
+          }}
+        >
+          <Toolbar />
+          <h1>Crear dispositivo</h1>
+          {isLoadingTypes && <p role="status">Cargando tipos...</p>}
+          {!isLoadingTypes && deviceTypes.length === 0 && (
+            <p>No hay tipos activos. Crea un tipo antes de registrar dispositivos.</p>
+          )}
+          <form onSubmit={handleSubmit}>
+            <fieldset disabled={isLoadingTypes || isSaving}>
+              <legend>Características para la descripción</legend>
+              <p>
+                <label>
+                  Tipo de dispositivo
+                  <select value={selectedTypeId} onChange={handleTypeChange}>
+                    <option value="">Selecciona un tipo</option>
+                    {deviceTypes.map((type) => (
+                      <option key={type.id} value={type.id}>{type.name}</option>
+                    ))}
+                  </select>
+                </label>
+              </p>
+              {isLoadingFields && <p role="status">Cargando campos...</p>}
+              {!isLoadingFields && deviceTypeFields.map((field) => (
+                <p key={field.id}>
+                  <label>
+                    {field.name}{field.unit ? ` (${field.unit})` : ''}
+                    {field.dataType === 'Lista de Opciones' && field.options?.length ? (
+                      <select
+                        disabled={isLoadingFields}
+                        required={field.required}
+                        value={fieldValues[field.id] ?? ''}
+                        onChange={(event) => handleFieldValueChange(field.id, event)}
+                      >
+                        <option value="">Selecciona una opción</option>
+                        {field.options.map((option) => (
+                          <option key={option} value={option}>{option}</option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        disabled={isLoadingFields}
+                        required={field.required}
+                        type={field.dataType === 'Números' ? 'number' : 'text'}
+                        value={fieldValues[field.id] ?? ''}
+                        onChange={(event) => handleFieldValueChange(field.id, event)}
+                      />
+                    )}
+                  </label>
+                </p>
+              ))}
+            <p>
+              <button type="button" onClick={handletypeFieldCreate}>
+                {selectedTypeId ? "Añadir Nuevo Campos": "Crear tipo de dispositivo"}
+              </button>
+            </p>
+            </fieldset>
 
-    const saveDevice = (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        setError('');
-        setMessage('');
+            <fieldset disabled={isLoadingTypes || isSaving}>
+              <legend>Información del dispositivo</legend>
+              {renderTextField('MTL', 'mtl', 'number', '1')}
+              {renderTextField('Número de parte', 'partNum')}
+              {renderTextField('Cantidad', 'quantity', 'number', '0.001')}
+              {renderTextField('Unidad', 'unit')}
+              {renderTextField('Fabricante', 'manufacturer')}
+              {renderTextField('Proveedor', 'vendor')}
+              {renderTextField('MXN por unidad', 'mxnPerUnit', 'number', '0.0001')}
+              {renderTextField('USD por unidad', 'usdPerUnit', 'number', '0.0001')}
+              {renderTextField('Total USD', 'totalUsd', 'number', '0.01')}
+              {renderTextField('Existencia', 'stock', 'number', '0.001')}
+              <p>
+                <label>
+                  Comentarios
+                  <textarea
+                    value={deviceValues.comments}
+                    onChange={(event) => handleDeviceValueChange('comments', event.currentTarget.value)}
+                  />
+                </label>
+              </p>
+              <p>
+                <label>
+                  Fecha de liberación
+                  <input
+                    type="date"
+                    value={deviceValues.releasedDate}
+                    onChange={(event) => handleDeviceValueChange('releasedDate', event.currentTarget.value)}
+                  />
+                </label>
+              </p>
+            </fieldset>
 
-        try {
-            const storedDevices = JSON.parse(localStorage.getItem('devices') ?? '[]');
-            if (!Array.isArray(storedDevices)) {
-                throw new Error('La lista de dispositivos guardada tiene un formato no válido.');
-            }
-
-            const fieldValuesWithExtras = {
-                ...fieldValues,
-                ...Object.fromEntries(extraFields.map((field) => [field.name, field.value])),
-            };
-            const device = {
-                id: `${Date.now()}`,
-                partNumber: partNumber.trim(),
-                typeId: selectedType.id,
-                typeName: selectedType.name,
-                fieldValues: fieldValuesWithExtras,
-                description,
-                originalDescription: description,
-                releasedDate: `${releasedDate.year}-${String(releasedDate.month).padStart(2, '0')}-${String(releasedDate.day).padStart(2, '0')}`,
-                image: imageData,
-            };
-
-            localStorage.setItem('devices', JSON.stringify([...storedDevices, device]));
-            setMessage(`El dispositivo ${device.partNumber} se guardó en este navegador.`);
-        } catch (saveError) {
-            setError(saveError instanceof Error
-                ? `No se pudo guardar el dispositivo: ${saveError.message}`
-                : 'No se pudo guardar el dispositivo en este navegador.');
-        }
-    };
-
-    const discardDevice = () => {
-        setPartNumber('');
-        setFieldValues(Object.fromEntries(selectedType.fields.map((field) => [field.id, ''])));
-        setExtraFields([]);
-        setReleasedDate(getInitialDate());
-        setImageData(null);
-        setError('');
-        setMessage('Se descartaron los datos del dispositivo.');
-    };
-
-    const todayYear = new Date().getFullYear();
-    const daysInMonth = new Date(releasedDate.year, releasedDate.month, 0).getDate();
-
-    return (
-        <div className="dashboard" style={styleSheet.dashboard}>
-            <div style={styleSheet.layout}>
-                <ClippedDrawer />
-                <Box
-                    component="main"
-                    sx={{
-                        flexGrow: 1,
-                        minWidth: 0,
-                        p: 3,
-                    }}
-                >
-                    <Toolbar />
-                    <h1>Crear dispositivo</h1>
-                    <form onSubmit={saveDevice}>
-                        <fieldset>
-                            <legend>Información del dispositivo</legend>
-                            <p>
-                                <label>
-                                    No. de Parte
-                                    <input
-                                        required
-                                        maxLength={100}
-                                        value={partNumber}
-                                        onChange={(event) => {
-                                            setPartNumber(event.target.value);
-                                            setError('');
-                                            setMessage('');
-                                        }}
-                                    />
-                                </label>
-                            </p>
-                            <p>
-                                <label>
-                                    Dispositivo
-                                    <select
-                                        value={selectedType.id}
-                                        onChange={(event) => handleTypeChange(event.target.value)}
-                                    >
-                                        {deviceTypes.map((type) => (
-                                            <option key={type.id} value={type.id}>{type.name}</option>
-                                        ))}
-                                    </select>
-                                </label>
-                            </p>
-                        </fieldset>
-
-                        <fieldset>
-                            <legend>Características</legend>
-                            {selectedType.fields.map((field) => (
-                                <p key={field.id}>
-                                    <label>
-                                        {field.name}{field.unit ? ` (${field.unit})` : ''}
-                                        {field.dataType === 'Lista de Opciones' && field.options?.length ? (
-                                            <select
-                                                required={field.required}
-                                                value={fieldValues[field.id] ?? ''}
-                                                onChange={(event) => setFieldValues((current) => ({
-                                                    ...current,
-                                                    [field.id]: event.target.value,
-                                                }))}
-                                            >
-                                                <option value="">Selecciona una opción</option>
-                                                {field.options.map((option) => (
-                                                    <option key={option} value={option}>{option}</option>
-                                                ))}
-                                            </select>
-                                        ) : (
-                                            <input
-                                                required={field.required}
-                                                type={field.dataType === 'Números' ? 'number' : 'text'}
-                                                value={fieldValues[field.id] ?? ''}
-                                                onChange={(event) => setFieldValues((current) => ({
-                                                    ...current,
-                                                    [field.id]: event.target.value,
-                                                }))}
-                                            />
-                                        )}
-                                    </label>
-                                </p>
-                            ))}
-
-                            {extraFields.map((field) => (
-                                <p key={field.id}>
-                                    <label>
-                                        Campo adicional
-                                        <input
-                                            value={field.name}
-                                            placeholder="Nombre del campo"
-                                            onChange={(event) => setExtraFields((current) => current.map((item) =>
-                                                item.id === field.id ? { ...item, name: event.target.value } : item,
-                                            ))}
-                                        />
-                                        <input
-                                            aria-label={`Valor de ${field.name || 'campo adicional'}`}
-                                            value={field.value}
-                                            onChange={(event) => setExtraFields((current) => current.map((item) =>
-                                                item.id === field.id ? { ...item, value: event.target.value } : item,
-                                            ))}
-                                        />
-                                        <button
-                                            type="button"
-                                            onClick={() => setExtraFields((current) =>
-                                                current.filter((item) => item.id !== field.id),
-                                            )}
-                                        >
-                                            Quitar campo
-                                        </button>
-                                    </label>
-                                </p>
-                            ))}
-                            <button
-                                type="button"
-                                onClick={() => setExtraFields((current) => [
-                                    ...current,
-                                    { id: `${Date.now()}-${Math.random()}`, name: '', value: '' },
-                                ])}
-                            >
-                                Agregar campo
-                            </button>
-                        </fieldset>
-
-                        <fieldset>
-                            <legend>Fecha de liberación e imagen</legend>
-                            <label>
-                                Día
-                                <select
-                                    value={releasedDate.day}
-                                    onChange={(event) => updateReleasedDate({ day: Number(event.target.value) })}
-                                >
-                                    {Array.from({ length: daysInMonth }, (_, index) => index + 1).map((day) => (
-                                        <option key={day} value={day}>{day}</option>
-                                    ))}
-                                </select>
-                            </label>
-                            {' '}
-                            <label>
-                                Mes
-                                <select
-                                    value={releasedDate.month}
-                                    onChange={(event) => updateReleasedDate({ month: Number(event.target.value) })}
-                                >
-                                    {Array.from({ length: 12 }, (_, index) => index + 1).map((month) => (
-                                        <option key={month} value={month}>{month}</option>
-                                    ))}
-                                </select>
-                            </label>
-                            {' '}
-                            <label>
-                                Año
-                                <select
-                                    value={releasedDate.year}
-                                    onChange={(event) => updateReleasedDate({ year: Number(event.target.value) })}
-                                >
-                                    {Array.from({ length: 21 }, (_, index) => todayYear - 10 + index).map((year) => (
-                                        <option key={year} value={year}>{year}</option>
-                                    ))}
-                                </select>
-                            </label>
-                            <p>
-                                <label>
-                                    Imagen
-                                    <input type="file" accept="image/*" onChange={handleImageChange} />
-                                </label>
-                            </p>
-                            {imageData && <img src={imageData} alt="Vista previa del dispositivo" />}
-                        </fieldset>
-
-                        <p>
-                            <label>
-                                Descripción concatenada
-                                <textarea readOnly rows={4} value={description} />
-                            </label>
-                        </p>
-
-                        {error && <p role="alert">{error}</p>}
-                        {message && <p role="status">{message}</p>}
-                        <button type="button" onClick={discardDevice}>Descartar</button>
-                        {' '}
-                        <button type="button" onClick={copyDescription}>Copiar</button>
-                        {' '}
-                        <button type="submit">Guardar</button>
-                    </form>
-                </Box>
-            </div>
-        </div>
-    );
+            <p>
+              <label>
+                Descripción concatenada
+                <textarea readOnly rows={3} value={description} />
+              </label>
+            </p>
+            {error && <p role="alert">{error}</p>}
+            {message && <p role="status">{message}</p>}
+            <button type="button" onClick={discardDevice} disabled={isSaving}>
+              Descartar
+            </button>
+            {' '}
+            <button type="button" onClick={handleCopyDescription} disabled={!description}>
+              Copiar descripción
+            </button>
+            {' '}
+            <button type="submit" disabled={isLoadingTypes || isLoadingFields || isSaving || !selectedTypeId}>
+              {isSaving ? 'Guardando...' : 'Guardar'}
+            </button>
+          </form>
+        </Box>
+      </div>
+    </div>
+  );
 }
 
 const styleSheet: { layout: React.CSSProperties; dashboard: React.CSSProperties } = {
-    layout: {
-        width: '100%',
-        height: '100%',
-        display: 'flex',
-        backgroundColor: 'white',
-    },
-    dashboard: {
-        width: '100%',
-        height: '100%',
-    },
+  layout: {
+    width: '100%',
+    height: '100%',
+    display: 'flex',
+    backgroundColor: 'white',
+  },
+  dashboard: {
+    width: '100%',
+    height: '100%',
+  },
 };
