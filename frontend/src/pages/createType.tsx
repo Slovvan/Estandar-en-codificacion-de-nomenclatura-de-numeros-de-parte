@@ -4,7 +4,7 @@ import Toolbar from '@mui/material/Toolbar';
 import type { CreateFieldInput, CreateTypeInput, DeviceTypeFieldsResponse, FieldDraft, TypeDraft, UpdateFieldInput, UpdateTypeInput} from '../components/types';
 import ClippedDrawer from '../components/drawer';
 import { createField, createType, deleteField, getFields, getType, updateField as updateFieldApi,updateType} from '../lib/type.api';
-import { formatDescriptionValue, serializeFieldInput, toFieldInput, toFieldDraft, createFieldDraft, createInitialDraft, getTypeIdFromState } from '../components/tools';
+import { formatDescriptionValue, serializeFieldInput, toFieldInput, toFieldDraft, createFieldDraft, createInitialDraft, getTypeIdFromState } from '../lib/tools';
 import { useLocation } from 'react-router';
 
 export default function CreateType() {

@@ -1,6 +1,5 @@
 import type { LogResponse } from '../components/types';
-import { apiRequest } from './api';
-import { isJsonValue, isRecord, readJsonResponse } from './api-response';
+import { apiRequest, isJsonValue, isRecord, readJsonResponse } from './api';
 
 function isLogResponse(value: unknown): value is LogResponse {
   return (

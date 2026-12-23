@@ -10,11 +10,13 @@ import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
 import { useNavigate } from 'react-router';
+import { getAccessToken } from '../lib/api';
 
 const drawerWidth = 240;
 
 export default function ClippedDrawer() {
     const navigate = useNavigate();
+    const token = getAccessToken()
 
     const handleNavigate = (text: string) => {
         navigate(`/${text}`)
@@ -35,6 +37,7 @@ export default function ClippedDrawer() {
                     <button style={styleSheet.profileButton}>
                         P
                     </button>
+
                 </div>
           </Typography>
            
@@ -50,7 +53,7 @@ export default function ClippedDrawer() {
         <Toolbar />
         <Box style={styleSheet.sidebar} sx={{ overflow: 'auto' }}>
           <List>
-            {['Dashboard', 'Registers', 'Create', 'Create-Type', 'Import/Export', 'Logs'].map((text, index) => (
+            {['Dashboard', 'Registers', 'Create', 'Create-Type', 'Import/Export', (token ? 'Logs': '')].map((text, index) => (
               <ListItem key={text} disablePadding>
                 <ListItemButton>
                   <ListItemText primary={text} onClick={() => handleNavigate(text)} />

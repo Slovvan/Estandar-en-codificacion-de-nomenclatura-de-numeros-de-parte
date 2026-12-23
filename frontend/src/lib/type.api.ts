@@ -1,17 +1,5 @@
-import type {
-  DeleteResponse,
-  DeviceTypeFieldsResponse,
-  DeviceTypeResponse,
-  JsonValue,
-  CreateTypeInput,
-  CreateFieldInput,
-  UpdateTypeInput,
-  UpdateFieldInput,
-  FieldDefinitionResponse,
-  TypeResponse
-} from '../components/types';
-import { apiRequest } from './api';
-import { isJsonValue, isRecord, readJsonResponse } from './api-response';
+import type {DeleteResponse, DeviceTypeFieldsResponse, DeviceTypeResponse, CreateTypeInput, CreateFieldInput, UpdateTypeInput, UpdateFieldInput, FieldDefinitionResponse, TypeResponse} from '../components/types';
+import { apiRequest, isJsonValue, isRecord, readJsonResponse } from './api';
 
 function isTypeResponse( value: unknown ): value is TypeResponse {
   return (

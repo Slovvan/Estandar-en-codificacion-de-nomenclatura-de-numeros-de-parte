@@ -1,4 +1,5 @@
-import type { GridRowsProp, GridColDef } from '@mui/x-data-grid';
+import type {GridColDef, GridRowsProp, GridRowId, GridRowModel, GridRowModesModel } from '@mui/x-data-grid';
+import type { ChangeEvent } from 'react';
 
 type tableProps = {
     rows: GridRowsProp;
@@ -258,6 +259,34 @@ type TypeDraft = {
   fields: FieldDraft[];
 };
 
+type EditingDescriptionProps = {
+  deviceTypes: DeviceTypeResponse[];
+  selectedTypeId: string;
+  deviceTypeFields: DeviceTypeFieldsResponse[];
+  fieldValues: Record<string, string>;
+  isLoadingTypes: boolean;
+  isLoadingFields: boolean;
+  isSaving: boolean;
+  onTypeChange: (event: ChangeEvent<HTMLSelectElement>) => void;
+  onFieldValueChange: (fieldId: string, event: ChangeEvent<HTMLInputElement | HTMLSelectElement>,) => void;
+  onCreateType: () => void;
+};
+
+type EditingTableProps = {
+  rows: GridRowModel[];
+  columns: GridColDef[];
+  onUpdateRow: (row: GridRowModel, oldRow: GridRowModel) => Promise<GridRowModel>;
+  onDeleteRow: (id: string) => void | Promise<void>;
+  onError: (error: unknown) => void;
+};
+
+type ActionsCellProps = {
+  id: GridRowId;
+  rowModesModel: GridRowModesModel;
+  setRowModesModel: React.Dispatch<React.SetStateAction<GridRowModesModel>>;
+  onDeleteRow: (id: string) => void | Promise<void>;
+};
+
 export type {
     Row,
     columns,
@@ -288,5 +317,8 @@ export type {
     FieldDefinitionResponse,
     TypeResponse,
     ImportDevicesResponse,
-    DeviceFormValues
+    DeviceFormValues,
+    EditingDescriptionProps,
+    EditingTableProps,
+    ActionsCellProps
 };

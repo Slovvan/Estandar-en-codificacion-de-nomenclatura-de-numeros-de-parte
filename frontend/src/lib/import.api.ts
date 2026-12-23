@@ -1,5 +1,4 @@
-import { apiRequest } from './api';
-import { isRecord, readJsonResponse } from './api-response';
+import { apiRequest, isRecord, readJsonResponse } from './api';
 import { ImportDevicesResponse } from '../components/types';
 
 function isImportDevicesResponse(value: unknown ): value is ImportDevicesResponse {

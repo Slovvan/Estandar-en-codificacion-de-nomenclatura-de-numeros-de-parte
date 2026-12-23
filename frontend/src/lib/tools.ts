@@ -1,4 +1,4 @@
-import { TypeDraft, FieldDraft, CreateFieldInput, DeviceTypeFieldsResponse } from "./types";
+import { TypeDraft, FieldDraft, CreateFieldInput, DeviceTypeFieldsResponse } from "../components/types";
 
 function formatDescriptionValue(
   value: string,

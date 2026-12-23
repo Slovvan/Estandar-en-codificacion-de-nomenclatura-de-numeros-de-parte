@@ -1,12 +1,5 @@
-import type {
-  CreateDeviceInput,
-  DeleteResponse,
-  DeviceResponse,
-  JsonValue,
-  UpdateDeviceInput,
-} from '../components/types';
-import { apiRequest } from './api';
-import { isJsonValue, isRecord, readJsonResponse } from './api-response';
+import type { CreateDeviceInput, DeleteResponse, DeviceResponse, JsonValue, UpdateDeviceInput,} from '../components/types';
+import { apiRequest, isJsonValue, isRecord, readJsonResponse  } from './api';
 
 function isNullableString(value: unknown): value is string | null {
   return typeof value === 'string' || value === null;

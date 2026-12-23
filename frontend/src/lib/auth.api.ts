@@ -1,6 +1,5 @@
 import type { AuthenticatedUser, LoginResponse } from '../components/types';
-import { apiRequest, setAccessToken } from './api';
-import { isRecord, readJsonResponse } from './api-response';
+import { apiRequest, setAccessToken, isRecord, readJsonResponse } from './api';
 
 function isLoginResponse(value: unknown): value is LoginResponse {
   if (!isRecord(value) || !isRecord(value.user)) {
