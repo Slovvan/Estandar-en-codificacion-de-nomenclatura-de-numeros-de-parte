@@ -35,12 +35,13 @@ export default function Login() {
     };
 
     return (
-        <main>
-            <h1>Yaskawa</h1>
-            <form onSubmit={onSubmit}>
-                <h2>Iniciar sesión</h2>
-                <label htmlFor="email">Correo</label>
-                <input
+        <div style={styleSheet.layout}>
+        <main style={styleSheet.main}>
+            <p style={styleSheet.title}>Yaskawa</p>
+            <p style={styleSheet.login}>Iniciar sesión</p>
+            <form onSubmit={onSubmit} style={styleSheet.form}>
+                <label htmlFor="email"  style={styleSheet.label}>Correo</label>
+                <input style={styleSheet.input}
                     id="email"
                     name="email"
                     type="email"
@@ -51,8 +52,8 @@ export default function Login() {
                         setData((current) => ({ ...current, email: event.target.value }))
                     }
                 />
-                <label htmlFor="password">Contraseña</label>
-                <input
+                <label htmlFor="password" style={styleSheet.label}>Contraseña</label>
+                <input style={styleSheet.input}
                     id="password"
                     name="password"
                     type="password"
@@ -64,11 +65,70 @@ export default function Login() {
                     }
                 />
                 {error && <p role="alert">{error}</p>}
-                <button type="submit" disabled={isSubmitting}>
+                <button type="submit" disabled={isSubmitting} style={styleSheet.button}>
                     {isSubmitting ? 'Ingresando…' : 'Ingresar'}
                 </button>
-                {/* <button type= "submit" onClick={()=> navigate("/Dashboard")}> Login In Dev </button> */}
             </form>
         </main>
+        </div>
     );
+}
+
+const styleSheet: {layout: React.CSSProperties; main: React.CSSProperties; title: React.CSSProperties; login: React.CSSProperties; form: React.CSSProperties; label: React.CSSProperties; input: React.CSSProperties; button: React.CSSProperties;} = {
+    layout: {
+        background: "#1c1ccb",
+        width: "100%",
+        minHeight: "100vh",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        boxSizing: "border-box",
+        fontFamily: "Poppins"
+    },
+    main: {
+        width: "min(20rem, 90vw)",
+        textAlign: "center",
+        color: "#ffffff"
+    },
+
+    title: {
+        fontSize: "64px",
+        
+    },
+
+    login: {
+        fontSize: "24px",
+
+    },
+
+    form: {
+        width:"100%"
+    },
+
+    label: {
+        fontSize: "18px",
+        width: "100%",
+        display: "block",
+        fontWeight: "bolder"
+    },
+
+    input: {
+        fontSize: "16px",
+        padding: "5px",
+        width: "100%",
+        boxSizing: "border-box",
+        border: 0,
+        borderRadius: "10px",
+    },
+
+    button: {
+        
+        fontSize: "20px",
+        width: "100%",
+        padding: "15px",
+        color: "#ffffff",
+        backgroundColor: "#003465",
+        borderRadius: "10px",
+        border: 0
+    }
 }

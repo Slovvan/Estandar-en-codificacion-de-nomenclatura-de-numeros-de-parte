@@ -1,163 +1,196 @@
-import Box from '@mui/material/Box';
-import Drawer from '@mui/material/Drawer';
 import AppBar from '@mui/material/AppBar';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import CssBaseline from '@mui/material/CssBaseline';
-import Toolbar from '@mui/material/Toolbar';
-import List from '@mui/material/List';
-import Typography from '@mui/material/Typography';
 import Divider from '@mui/material/Divider';
+import Drawer from '@mui/material/Drawer';
+import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
-import { useNavigate } from 'react-router';
-import { getAccessToken } from '../lib/api';
+import Toolbar from '@mui/material/Toolbar';
+import Typography from '@mui/material/Typography';
+import { useLocation, useNavigate } from 'react-router';
+import { clearAccessToken, getAccessToken } from '../lib/api';
 
 const drawerWidth = 240;
 
-export default function ClippedDrawer() {
-    const navigate = useNavigate();
-    const token = getAccessToken()
+const navigationItems = [
+  { label: 'Dashboard', path: '/dashboard' },
+  { label: 'Registros', path: '/registers' },
+  { label: 'Crear', path: '/create' },
+  { label: 'Crear Tipo', path: '/create-Type' },
+  { label: 'Import/Export', path: '/import/Export' },
+  { label: 'Logs', path: '/logs', requiresAuthentication: true },
+];
 
-    const handleNavigate = (text: string) => {
-        navigate(`/${text}`)
-    }
+export default function ClippedDrawer() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const hasAccessToken = getAccessToken() !== null;
+
+  const handleLogout = () => {
+    clearAccessToken();
+    navigate('/login', { replace: true });
+  };
+
   return (
-    <Box sx={{ display: 'flex' }}>
+    <Box
+      sx={{
+        display: 'flex',
+        flex: `0 0 ${drawerWidth}px`,
+        width: drawerWidth,
+        minWidth: drawerWidth,
+      }}
+    >
       <CssBaseline />
       <AppBar position="fixed" sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}>
-          <Typography style={styleSheet.header} noWrap component="div">
-            <Toolbar disableGutters>
-                <button style={styleSheet.logo}>Yaskawa</button>
-            </Toolbar>
-            <input style={styleSheet.searchBar} type="text" placeholder="Search..." />
-                <div style={styleSheet.user}>
-                    <button style={styleSheet.notificationButton}>
-                        N
-                    </button>
-                    <button style={styleSheet.profileButton}>
-                        P
-                    </button>
-
-                </div>
-          </Typography>
-           
+        <Box component="header" sx={styleSheet.header}>
+          <Toolbar disableGutters>
+            <button type="button" style={styleSheet.logo}>Yaskawa</button>
+          </Toolbar>
+          <input style={styleSheet.searchBar} type="text" placeholder="Search..." />
+          <Box sx={styleSheet.user}>
+            <button type="button" style={styleSheet.notificationButton}></button>
+            <button type="button" style={styleSheet.profileButton}></button>
+          </Box>
+        </Box>
       </AppBar>
+
       <Drawer
         variant="permanent"
         sx={{
           width: drawerWidth,
           flexShrink: 0,
-          [`& .MuiDrawer-paper`]: { width: drawerWidth, boxSizing: 'border-box' },
+          '& .MuiDrawer-paper': {
+            width: drawerWidth,
+            boxSizing: 'border-box',
+            display: 'flex',
+            flexDirection: 'column',
+            height: '100dvh',
+          },
         }}
       >
         <Toolbar />
-        <Box style={styleSheet.sidebar} sx={{ overflow: 'auto' }}>
-          <List>
-            {['Dashboard', 'Registers', 'Create', 'Create-Type', 'Import/Export', (token ? 'Logs': '')].map((text, index) => (
-              <ListItem key={text} disablePadding>
-                <ListItemButton>
-                  <ListItemText primary={text} onClick={() => handleNavigate(text)} />
-                </ListItemButton>
-              </ListItem>
-            ))}
-          </List>
-          <Divider />
-          <footer style={styleSheet.logoutButton}>
-            <p>© 2024 Yaskawa. All rights reserved.</p>
-          </footer>
+        <Box
+          component="nav"
+          aria-label="Navegación principal"
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            flex: 1,
+            minHeight: 0,
+            backgroundColor: '#1C1CCB',
+            color: '#ffffff',
+          }}
+        >
+          <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto', p: 1 }}>
+            <List>
+              {navigationItems.filter((item) => !item.requiresAuthentication || hasAccessToken).map((item) => (
+                  <ListItem key={item.path} disablePadding>
+                    <ListItemButton
+                      selected={location.pathname.toLowerCase() === item.path.toLowerCase()}
+                      onClick={() => navigate(item.path)}
+                      sx={{
+                        borderRadius: 1,
+                        color: 'inherit',
+                        '&.Mui-selected': {
+                          backgroundColor: 'rgba(255,255,255,0.2)',
+                        },
+                        '&.Mui-selected:hover, &:hover': {
+                          backgroundColor: 'rgba(255,255,255,0.14)',
+                        },
+                      }}>
+                      <ListItemText primary={item.label} />
+                    </ListItemButton>
+                  </ListItem>
+                ))}
+            </List>
+          </Box>
+
+          <Divider sx={{ borderColor: 'rgba(255,255,255,0.25)' }} />
+          <Box component="footer" sx={styleSheet.footer}>
+            <Button name="logout" variant="outlined" fullWidth onClick={handleLogout} sx={{color: '#ffffff', borderColor: 'rgba(255,255,255,0.7)', mb: 1.5,}}>
+              Cerrar sesión
+            </Button>
+            <Typography variant="caption" component="p" sx={styleSheet.legend}>
+              © 2026 Yaskawa.
+            </Typography>
+            <Typography variant="caption" component="p" sx={styleSheet.legend}>
+              All rights reserved.
+            </Typography>
+          </Box>
         </Box>
       </Drawer>
     </Box>
   );
 }
 
-const styleSheet: { sidebar: React.CSSProperties; header: React.CSSProperties; logo: React.CSSProperties; buttons: React.CSSProperties; button: React.CSSProperties, logoutButton: React.CSSProperties, searchBar: React.CSSProperties, user: React.CSSProperties, notificationButton: React.CSSProperties, profileButton: React.CSSProperties } = {
-    sidebar: {
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: '#1C1CCB',
-        padding: '20px',
-        height: '100%',
-        color:'#ffffff'
-    },
-    header: {
-        boxSizing: "border-box",
-        display: "flex",
-        alignItems: "center",
-        gap: "clamp(8px, 1.5vw, 20px)",
-        padding: "0 24px 0 0",
-        backgroundColor: "#1c1ccb",
-    },
-    logo: {
-        marginLeft: 0,
-        width: "100%",
-        padding: "10px",
-        border: "none",
-        backgroundColor: " #fff",
-        color: "#1c1ccb",
-        cursor: "pointer",
-        fontFamily: "Arial",
-        fontSize: "clamp(24px, 5vw, 52.5px)",
-        fontWeight: "bold",
-        lineHeight: "1.1"
-    },
-    buttons: {
-        display: 'flex',
-        flexDirection: "column",
-        gap: '10px',
-    },
-    button: {
-        display: 'block',
-        width: '100%',
-        padding: '10px',
-        border: 'none',
-        backgroundColor: '#1C1CCB',
-        color: '#ffffff',
-        cursor: 'pointer',
-    },
-    logoutButton:{
-        alignItems: "flex-end",
-        justifyContent: "flex-end",
-        marginBottom: "20px",
-        bottom: '20px',
-        width: '100%',
-    },
-    searchBar: {
-        boxSizing: "border-box",
-        flex: "0 1 30%",
-        minWidth: 0,
-        padding: "10px",
-        border: "none",
-        borderRadius: "25px",
-        backgroundColor: "#fff",
-        color: "#000000",
-        fontSize: "16px",
-    },
-    user: {
-        display: "flex",
-        flex: "0 1 20%",
-        justifyContent: "center",
-        gap: "8px",
-    },
-
-    notificationButton: {
-        padding: "10px",
-        justifyContent: "flex-end",
-        alignItems: "flex-end",
-        border: "none",
-        borderRadius: "50px",
-        backgroundColor: "#fff",
-        color: "#1c1ccb",
-        fontSize: "16px",
-    },
-
-    profileButton: {
-        padding: "10px",
-        border: "none",
-        borderRadius: "50px",
-        backgroundColor: "#fff",
-        color: "#1c1ccb",
-        fontSize: "16px",
-    },
-
-}
+const styleSheet: {header: React.CSSProperties;logo: React.CSSProperties; searchBar: React.CSSProperties; user: React.CSSProperties; notificationButton: React.CSSProperties; profileButton: React.CSSProperties; footer: React.CSSProperties; legend: React.CSSProperties; } = {
+  header: {
+    boxSizing: 'border-box',
+    display: 'flex',
+    alignItems: 'center',
+    gap: 'clamp(8px, 1.5vw, 20px)',
+    padding: '0 24px 0 0',
+    backgroundColor: '#1c1ccb',
+  },
+  logo: {
+    marginLeft: 0,
+    width: '100%',
+    padding: '10px',
+    border: 'none',
+    backgroundColor: '#fff',
+    color: '#1c1ccb',
+    cursor: 'pointer',
+    fontFamily: 'Arial',
+    fontSize: 'clamp(24px, 5vw, 52.5px)',
+    fontWeight: 'bold',
+    lineHeight: '1.1',
+  },
+  searchBar: {
+    boxSizing: 'border-box',
+    flex: '0 1 30%',
+    minWidth: 0,
+    padding: '10px',
+    border: 'none',
+    borderRadius: '25px',
+    backgroundColor: '#fff',
+    color: '#000',
+    fontSize: '16px',
+  },
+  user: {
+    display: 'flex',
+    flex: '0 1 20%',
+    justifyContent: 'flex-end',
+    gap: '8px',
+  },
+  notificationButton: {
+    display: 'flex',
+    padding: '10px',
+    border: 'none',
+    borderRadius: '50px',
+    backgroundColor: '#fff',
+    color: '#1c1ccb',
+    fontSize: '16px',
+    justifyContent: 'flex-end',
+  },
+  profileButton: {
+    display: 'flex',
+    padding: '10px',
+    border: 'none',
+    borderRadius: '50px',
+    backgroundColor: '#fff',
+    color: '#1c1ccb',
+    fontSize: '16px',
+    justifyContent: 'flex-end',
+  },
+  footer: {
+    flexShrink: 0,
+    padding: '16px',
+    textAlign: 'center',
+  },
+  legend: {
+    margin: 0,
+  },
+};

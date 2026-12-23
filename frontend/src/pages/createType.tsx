@@ -271,7 +271,7 @@ export default function CreateType() {
           }}
         >
           <Toolbar />
-          <h1>{typeId ? 'Editar tipo de dispositivo' : 'Crear tipo de dispositivo'}</h1>
+          <p>{typeId ? 'Editar tipo de dispositivo' : 'Crear tipo de dispositivo'}</p>
           {isLoading && <p role="status">Cargando tipo y campos...</p>}
           <form onSubmit={saveType}>
             <fieldset disabled={isLoading || isSaving}>
@@ -314,7 +314,7 @@ export default function CreateType() {
               </p>
             </fieldset>
 
-            <h2>Campos de la descripción</h2>
+            <p>Campos de la descripción</p>
             {draft.fields.map((field, index) => (
               <fieldset key={field.id} disabled={isLoading || isSaving}>
                 <legend>{field.name || `Campo ${index + 1}`}</legend>

@@ -136,9 +136,10 @@ export default function EditingTable({ rows, columns, onUpdateRow, onDeleteRow, 
   const actionColumn: GridColDef = {
     field: 'actions',
     headerName: 'ACCIONES',
-    width: 120,
+    width: 90,
     sortable: false,
     filterable: false,
+    disableExport: true,
     headerClassName: 'sticky-actions-header',
     cellClassName: 'sticky-actions-cell',
     renderCell: (params: GridRenderCellParams) => (
@@ -176,6 +177,7 @@ export default function EditingTable({ rows, columns, onUpdateRow, onDeleteRow, 
       <DataGrid
         rows={rows}
         columns={gridColumns}
+        showToolbar
         columnBufferPx={columnBufferPx}
         editMode="row"
         rowModesModel={rowModesModel}

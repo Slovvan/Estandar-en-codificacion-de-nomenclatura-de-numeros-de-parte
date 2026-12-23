@@ -234,12 +234,7 @@ export default function Create() {
     selectedTypeId ? navigate('/create-Type', {state:selectedTypeId}) : navigate('/create-Type')
   }
 
-  const renderTextField = (
-    label: string,
-    field: keyof DeviceFormValues,
-    type = 'text',
-    step?: string,
-  ) => (
+  const renderTextField = (label: string, field: keyof DeviceFormValues, type = 'text',step?: string,) => (
     <p key={field}>
       <label>
         {label}
@@ -268,7 +263,7 @@ export default function Create() {
           }}
         >
           <Toolbar />
-          <h1>Crear dispositivo</h1>
+          <p>Crear dispositivo</p>
           {isLoadingTypes && <p role="status">Cargando tipos...</p>}
           {!isLoadingTypes && deviceTypes.length === 0 && (
             <p>No hay tipos activos. Crea un tipo antes de registrar dispositivos.</p>
@@ -286,6 +281,12 @@ export default function Create() {
               onFieldValueChange={handleFieldValueChange}
               onCreateType={handletypeFieldCreate}
             />
+            <p>
+              <label>
+                Descripción concatenada
+                <textarea readOnly rows={3} value={description} />
+              </label>
+            </p>
 
             <fieldset disabled={isLoadingTypes || isSaving}>
               <legend>Información del dispositivo</legend>
@@ -319,13 +320,6 @@ export default function Create() {
                 </label>
               </p>
             </fieldset>
-
-            <p>
-              <label>
-                Descripción concatenada
-                <textarea readOnly rows={3} value={description} />
-              </label>
-            </p>
             {error && <p role="alert">{error}</p>}
             {message && <p role="status">{message}</p>}
             <button type="button" onClick={discardDevice} disabled={isSaving}>
